@@ -1,2 +1,1 @@
-# chatpal
-A safe place to chat with your friends. [Locally Made]
+file:/home/z/my-project/download/chatpal/README.md
