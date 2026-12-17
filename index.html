@@ -362,7 +362,7 @@ function signUp() {
       throw e;
     }
     rememberAccount(username);
-  }).catch(e => { err.textContent = e.message && !e.code ? e.message : friendlyError(e); });
+  }).catch(e => { console.error("Sign-up error:", e); err.textContent = e.message && !e.code ? e.message : friendlyError(e); });
 }
 function logIn() {
   const username = cleanUsername(document.getElementById("liUsername").value);
@@ -418,8 +418,8 @@ function friendlyError(e) {
   if (c.includes("too-many-requests")) return "Too many tries — wait a minute and try again.";
   if (c.includes("weak-password")) return "Password needs at least 6 characters.";
   if (c.includes("api-key") || c.includes("invalid-api-key") || c.includes("operation-not-allowed")) return "Firebase is not set up yet — paste your config into index.html and enable Email/Password sign-in (see README.md).";
-  if (c.includes("permission-denied")) return "Firestore blocked this action. Go to Firebase console → Firestore Database → Rules, delete everything, paste ALL the rules from README.md (step 6) and click Publish. If you just created the database, it starts in locked mode which denies everything until you publish the rules.";
-  return (e && e.message) || "Something went wrong.";
+  if (c.includes("permission-denied")) return "Firestore blocked this action (" + c + "). Check: 1) You published the rules in Firestore Database → Rules (NOT Storage rules), in the SAME project as the config in index.html. 2) The whole rules block from README.md step 6 is there. 3) Try the temporary open-rules test in README Troubleshooting. If it still fails, note the projectId in your firebaseConfig and compare it with the project shown in the Firebase console header.";
+  return (e && e.message ? e.message : "Something went wrong.") + (c ? " [" + c + "]" : "");
 }
 
 /* ============================ presence ============================ */
