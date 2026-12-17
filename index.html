@@ -242,12 +242,12 @@
    1) PASTE YOUR FIREBASE CONFIG HERE (see README.md, takes ~5 minutes)
    ===================================================================== */
 const firebaseConfig = {
-  apiKey: "PASTE_YOUR_API_KEY",
-  authDomain: "PASTE_YOUR_AUTH_DOMAIN",
-  projectId: "PASTE_YOUR_PROJECT_ID",
-  storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
-  messagingSenderId: "PASTE_YOUR_SENDER_ID",
-  appId: "PASTE_YOUR_APP_ID"
+  apiKey: "AIzaSyAvGWwJpSTTAqWGjwrlq19ab9tKpC6tZ74",
+  authDomain: "chatpal-e16eb.firebaseapp.com",
+  projectId: "chatpal-e16eb",
+  storageBucket: "chatpal-e16eb.firebasestorage.app",
+  messagingSenderId: "438919726485",
+  appId: "1:438919726485:web:496d7611c09cff507ea29c"
 };
 
 /* Username-only sign up / log in is done by mapping username -> a
@@ -342,18 +342,25 @@ function signUp() {
     if (doc.exists) throw new Error("That username is taken — try another!");
     const cred = await auth.createUserWithEmailAndPassword(email, password);
     const avatar = { skin: SKINS[0], hairColor: HAIRC[3], hair: "short", eyes: "happy", mouth: "smile", shirt: SHIRTS[0], saved: false };
-    tx.set(unameRef, { uid: cred.user.uid });
-    await db.collection("users").doc(cred.user.uid).set({
-      username: username,
-      usernameLower: username.toLowerCase(),
-      avatar: avatar,
-      friends: [],
-      blocked: [],
-      banned: false,
-      admin: username.toLowerCase() === ADMIN_USERNAME,
-      online: true,
-      lastActive: firebase.firestore.FieldValue.serverTimestamp()
-    });
+    try {
+      tx.set(unameRef, { uid: cred.user.uid });
+      await db.collection("users").doc(cred.user.uid).set({
+        username: username,
+        usernameLower: username.toLowerCase(),
+        avatar: avatar,
+        friends: [],
+        blocked: [],
+        banned: false,
+        admin: username.toLowerCase() === ADMIN_USERNAME,
+        online: true,
+        lastActive: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } catch (e) {
+      // Firestore refused the writes (rules not published / locked mode).
+      // Delete the half-created auth account so the user can retry cleanly.
+      await cred.user.delete().catch(() => {});
+      throw e;
+    }
     rememberAccount(username);
   }).catch(e => { err.textContent = e.message && !e.code ? e.message : friendlyError(e); });
 }
@@ -411,6 +418,7 @@ function friendlyError(e) {
   if (c.includes("too-many-requests")) return "Too many tries — wait a minute and try again.";
   if (c.includes("weak-password")) return "Password needs at least 6 characters.";
   if (c.includes("api-key") || c.includes("invalid-api-key") || c.includes("operation-not-allowed")) return "Firebase is not set up yet — paste your config into index.html and enable Email/Password sign-in (see README.md).";
+  if (c.includes("permission-denied")) return "Firestore blocked this action. Go to Firebase console → Firestore Database → Rules, delete everything, paste ALL the rules from README.md (step 6) and click Publish. If you just created the database, it starts in locked mode which denies everything until you publish the rules.";
   return (e && e.message) || "Something went wrong.";
 }
 
