@@ -242,15 +242,13 @@
    1) PASTE YOUR FIREBASE CONFIG HERE (see README.md, takes ~5 minutes)
    ===================================================================== */
 const firebaseConfig = {
-  apiKey: "AIzaSyAvGWwJpSTTAqWGjwrlq19ab9tKpC6tZ74",
-  authDomain: "chatpal-e16eb.firebaseapp.com",
-  projectId: "chatpal-e16eb",
-  storageBucket: "chatpal-e16eb.firebasestorage.app",
-  messagingSenderId: "438919726485",
-  appId: "1:438919726485:web:496d7611c09cff507ea29c",
-  measurementId: "G-WDYGSDZ49J"
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "PASTE_YOUR_AUTH_DOMAIN",
+  projectId: "PASTE_YOUR_PROJECT_ID",
+  storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
+  messagingSenderId: "PASTE_YOUR_SENDER_ID",
+  appId: "PASTE_YOUR_APP_ID"
 };
-
 
 /* Username-only sign up / log in is done by mapping username -> a
    hidden email like "username@chatpal.internal". Firebase still protects
@@ -283,7 +281,7 @@ let me = null;            // my user doc {uid, username, avatar, friends, blocke
 let myUid = null;
 let allUsers = {};        // uid -> user doc (live)
 let activeChatUid = null; // friend uid currently open
-let unsubUsers = null, unsubMsgs = null, unsubRequests = null;
+let unsubUsers = null, unsubMsgs = null, unsubRequests = null, unsubSent = null;
 let builderDraft = null;
 let firstTimeAvatar = false;
 
@@ -474,6 +472,7 @@ function listenUsers() {
 
 function listenRequests() {
   if (unsubRequests) unsubRequests();
+  if (unsubSent) unsubSent();
   unsubRequests = db.collection("requests").where("toUid", "==", myUid).onSnapshot(snap => {
     const box = document.getElementById("requestsList");
     if (snap.empty) { box.innerHTML = '<div class="empty-note">No requests right now.</div>'; return; }
@@ -493,14 +492,30 @@ function listenRequests() {
       box.appendChild(row);
     });
   });
+  // Watch my OUTGOING requests: when the other person accepts, the request doc
+  // gets accepted:true. I then add them to MY friend list and remove the request.
+  // This way every user only ever writes to their own document — the Firestore
+  // rules allow that, and accepting a request no longer hits "permission denied".
+  unsubSent = db.collection("requests").where("from", "==", myUid).onSnapshot(snap => {
+    snap.forEach(d => {
+      const r = d.data();
+      if (r.accepted && !(me.friends || []).includes(r.toUid)) {
+        db.collection("users").doc(myUid)
+          .update({ friends: firebase.firestore.FieldValue.arrayUnion(r.toUid) })
+          .then(() => d.ref.delete())
+          .catch(console.error);
+      }
+    });
+  });
 }
 
 function acceptRequest(reqId, r) {
-  const batch = db.batch();
-  batch.update(db.collection("users").doc(myUid), { friends: firebase.firestore.FieldValue.arrayUnion(r.from) });
-  batch.update(db.collection("users").doc(r.from), { friends: firebase.firestore.FieldValue.arrayUnion(myUid) });
-  batch.delete(db.collection("requests").doc(reqId));
-  batch.commit();
+  // Only touch MY OWN doc and the request doc. The sender's client does the rest
+  // (see the outgoing-requests listener in listenRequests).
+  db.collection("users").doc(myUid)
+    .update({ friends: firebase.firestore.FieldValue.arrayUnion(r.from) })
+    .then(() => db.collection("requests").doc(reqId).update({ accepted: true }))
+    .catch(console.error);
 }
 
 function addFriend(uid) {
@@ -738,7 +753,7 @@ function renderAdmin() {
 
 /* ============================ helpers ============================ */
 function escapeHTML(s) {
-  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&#39;", "'": "&#39;" }[c]));
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 </script>
 </body>
