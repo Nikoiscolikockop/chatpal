@@ -242,12 +242,12 @@
    1) PASTE YOUR FIREBASE CONFIG HERE (see README.md, takes ~5 minutes)
    ===================================================================== */
 const firebaseConfig = {
-  apiKey: "AIzaSyAvGWwJpSTTAqWGjwrlq19ab9tKpC6tZ74",
-  authDomain: "chatpal-e16eb.firebaseapp.com",
-  projectId: "chatpal-e16eb",
-  storageBucket: "chatpal-e16eb.firebasestorage.app",
-  messagingSenderId: "438919726485",
-  appId: "1:438919726485:web:496d7611c09cff507ea29c"
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "PASTE_YOUR_AUTH_DOMAIN",
+  projectId: "PASTE_YOUR_PROJECT_ID",
+  storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
+  messagingSenderId: "PASTE_YOUR_SENDER_ID",
+  appId: "PASTE_YOUR_APP_ID"
 };
 
 /* Username-only sign up / log in is done by mapping username -> a
@@ -438,7 +438,7 @@ auth.onAuthStateChanged(user => {
   if (!user) { myUid = null; return; }
   myUid = user.uid;
   db.collection("users").doc(myUid).get().then(doc => {
-    if (!doc.exists) { auth.signOut(); return; }
+    if (!doc.exists) { repairProfile(user); return; }
     const data = doc.data();
     if (data.banned) {
       alert("Your account has been banned by an admin.");
@@ -456,6 +456,48 @@ auth.onAuthStateChanged(user => {
     listenRequests();
   });
 });
+
+/* Auto-repair: accounts created while the Firestore rules were broken exist in
+   Authentication but have no profile doc, which used to bounce the user back to
+   the login screen silently. Rebuild the profile here. The username is recovered
+   from the hidden internal email (username@chatpal.internal). */
+function repairProfile(user) {
+  const usernameLower = (user.email || "").split("@")[0];
+  if (!usernameLower) {
+    alert("This account is missing its profile and cannot be repaired automatically. Please sign up again with a new username.");
+    auth.signOut();
+    return;
+  }
+  const username = usernameLower;
+  const unameRef = db.collection("usernames").doc(usernameLower);
+  const avatar = { skin: SKINS[0], hairColor: HAIRC[3], hair: "short", eyes: "happy", mouth: "smile", shirt: SHIRTS[0], saved: true };
+  const profile = {
+    username: username,
+    usernameLower: usernameLower,
+    avatar: avatar,
+    friends: [],
+    blocked: [],
+    banned: false,
+    admin: usernameLower === ADMIN_USERNAME,
+    online: true,
+    lastActive: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  db.runTransaction(async tx => {
+    const d = await tx.get(unameRef);
+    if (d.exists && d.data().uid !== user.uid) {
+      // the username now belongs to someone else — repair without claiming it
+      tx.set(db.collection("users").doc(user.uid), Object.assign({}, profile, { username: username + "-1", usernameLower: usernameLower + "-1", admin: false }));
+    } else {
+      tx.set(unameRef, { uid: user.uid });
+      tx.set(db.collection("users").doc(user.uid), profile);
+    }
+  }).then(() => location.reload())
+    .catch(e => {
+      console.error("Profile repair failed:", e);
+      alert("Your account exists but its profile could not be rebuilt (" + (e.code || e.message) + "). Check the Firestore rules, then reload the page.");
+      auth.signOut();
+    });
+}
 
 function listenUsers() {
   if (unsubUsers) unsubUsers();
