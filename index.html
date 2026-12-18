@@ -3,108 +3,509 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ChatPal - Chat with your friends!</title>
+<title>ChatPal — Chat with your friends!</title>
 <style>
   :root {
-    --bg: #eaf6ff;
+    --bg: #eef6ff;
+    --bg-deep: #dceeff;
     --panel: #ffffff;
-    --panel2: #f2faff;
-    --primary: #4aa8e8;
-    --primary-dark: #2d86c9;
+    --panel2: #f4f9ff;
+    --panel3: #e7f3ff;
+    --primary: #3b9ae8;
+    --primary-dark: #257cd0;
     --accent: #7fd0ff;
-    --text: #1d3a52;
-    --muted: #6b8aa3;
-    --border: #cfe8fa;
-    --online: #34c26e;
-    --offline: #b0c4d2;
-    --danger: #e86a6a;
-    --radius: 14px;
+    --text: #132c44;
+    --muted: #627d96;
+    --border: #d5e8fa;
+    --border-soft: rgba(19, 44, 68, 0.08);
+    --online: #16b978;
+    --offline: #a9bed0;
+    --danger: #e85d5d;
+    --shadow-sm: 0 2px 8px rgba(24, 72, 120, 0.07);
+    --shadow-md: 0 10px 30px rgba(24, 72, 120, 0.12);
+    --shadow-lg: 0 22px 50px rgba(15, 42, 72, 0.22);
+    --radius: 16px;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-  body { background: linear-gradient(180deg, var(--bg) 0%, #d8eeff 100%); color: var(--text); min-height: 100vh; }
-  button { cursor: pointer; border: none; border-radius: 10px; font-weight: 600; }
-  input, select { border: 2px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 15px; outline: none; background: #fff; color: var(--text); }
-  input:focus, select:focus { border-color: var(--primary); }
-  .btn-primary { background: var(--primary); color: #fff; padding: 10px 18px; }
-  .btn-primary:hover { background: var(--primary-dark); }
-  .btn-ghost { background: var(--panel2); color: var(--primary-dark); border: 2px solid var(--border); padding: 8px 14px; }
-  .btn-danger { background: #fff; color: var(--danger); border: 2px solid #f3c1c1; padding: 8px 14px; }
 
-  /* ---------- auth ---------- */
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+
+  body {
+    background:
+      radial-gradient(circle at 15% 15%, rgba(127, 208, 255, 0.35), transparent 42%),
+      radial-gradient(circle at 85% 80%, rgba(59, 154, 232, 0.22), transparent 45%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #c5dff5; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #9ec8ec; }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 11px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: transform .08s ease, background .15s ease, box-shadow .15s ease, border-color .15s ease, opacity .15s ease;
+  }
+  button:active:not(:disabled) { transform: scale(0.98); }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  input, select {
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 13px;
+    font-size: 14.5px;
+    outline: none;
+    background: #fff;
+    color: var(--text);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  input:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3.5px rgba(59, 154, 232, 0.16);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #47a6f0 0%, var(--primary-dark) 100%);
+    color: #fff;
+    padding: 11px 18px;
+    box-shadow: 0 4px 14px rgba(37, 124, 208, 0.25);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.04);
+    box-shadow: 0 6px 18px rgba(37, 124, 208, 0.34);
+  }
+  .btn-ghost {
+    background: var(--panel2);
+    color: var(--primary-dark);
+    border: 1.5px solid var(--border);
+    padding: 8px 14px;
+  }
+  .btn-ghost:hover:not(:disabled) { background: var(--panel3); border-color: #b7daf8; }
+  .btn-danger {
+    background: #fff5f5;
+    color: var(--danger);
+    border: 1.5px solid #f6cdcd;
+    padding: 8px 14px;
+  }
+  .btn-danger:hover:not(:disabled) { background: #ffe8e8; border-color: #eeadad; }
+
+  /* ---------- auth screen ---------- */
   .center-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
-  .auth-card { background: var(--panel); border-radius: var(--radius); box-shadow: 0 10px 30px rgba(74,168,232,.18); padding: 32px; width: 380px; max-width: 100%; text-align: center; }
-  .auth-card h1 { color: var(--primary-dark); margin-bottom: 4px; font-size: 30px; }
-  .auth-card .tagline { color: var(--muted); margin-bottom: 20px; font-size: 14px; }
-  .auth-card input { width: 100%; margin-bottom: 12px; }
-  .auth-card .wide { width: 100%; }
-  .tab-switch { margin-top: 16px; font-size: 14px; color: var(--muted); }
-  .tab-switch a { color: var(--primary-dark); cursor: pointer; font-weight: 700; }
-  .msg-error { color: var(--danger); font-size: 13px; min-height: 16px; margin-bottom: 8px; }
+  .auth-card {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    padding: 32px 30px;
+    width: 410px;
+    max-width: 100%;
+    text-align: center;
+  }
+  .brand-badge {
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 12px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #e2f2ff 0%, #c6e6ff 100%);
+    border: 2px solid #fff;
+    box-shadow: 0 8px 20px rgba(59, 154, 232, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+  }
+  .auth-card h1 { color: var(--text); font-size: 27px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 4px; }
+  .auth-card .tagline { color: var(--muted); margin-bottom: 22px; font-size: 14px; }
 
-  /* ---------- app layout ---------- */
-  #app { display: none; height: 100vh; }
-  .topbar { background: var(--panel); border-bottom: 2px solid var(--border); padding: 10px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .topbar h1 { font-size: 20px; color: var(--primary-dark); }
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--panel2);
+    border: 1.5px solid var(--border);
+    padding: 4px;
+    border-radius: 13px;
+    margin-bottom: 18px;
+  }
+  .auth-tab {
+    background: transparent;
+    color: var(--muted);
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 14px;
+  }
+  .auth-tab.active {
+    background: #fff;
+    color: var(--primary-dark);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .field-group { text-align: left; margin-bottom: 12px; }
+  .field-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; padding-left: 2px; }
+  .field-group input { width: 100%; }
+  .pw-wrap { position: relative; }
+  .pw-wrap input { padding-right: 42px; }
+  .pw-toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 8px;
+    font-size: 15px;
+    border-radius: 8px;
+  }
+  .pw-toggle:hover { background: var(--panel2); }
+
+  .auth-card .wide { width: 100%; padding: 12px 18px; font-size: 15px; }
+  .msg-error {
+    color: #c73737;
+    background: #fff1f1;
+    border: 1px solid #f7c7c7;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+    margin-bottom: 12px;
+    text-align: left;
+    display: none;
+    line-height: 1.4;
+  }
+  .msg-error.show { display: block; }
+
+  .remembered-box { margin-top: 20px; padding-top: 16px; border-top: 1.5px solid var(--panel3); }
+  .remembered-title { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .8px; text-transform: uppercase; margin-bottom: 8px; }
+  .saved-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--panel2);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .saved-chip:hover { border-color: var(--primary); background: var(--panel3); }
+  .saved-chip .chip-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  /* ---------- app shell ---------- */
+  #app { display: none; height: 100vh; flex-direction: column; }
+  .topbar {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1.5px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    z-index: 10;
+  }
+  .brand-inline { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; color: var(--primary-dark); margin-right: 4px; letter-spacing: -0.3px; }
   .topbar .spacer { flex: 1; }
-  .stat-pill { background: var(--panel2); border: 2px solid var(--border); border-radius: 999px; padding: 6px 14px; font-size: 13px; color: var(--muted); }
-  .stat-pill b { color: var(--primary-dark); }
-  .layout { display: flex; height: calc(100vh - 57px); }
-  .sidebar { width: 300px; background: var(--panel); border-right: 2px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
-  .side-section { padding: 14px; border-bottom: 2px solid var(--panel2); }
-  .side-section h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; }
-  .side-scroll { flex: 1; overflow-y: auto; }
-  .person { display: flex; align-items: center; gap: 10px; padding: 8px 14px; cursor: pointer; }
-  .person:hover { background: var(--panel2); }
-  .person .name { flex: 1; font-size: 15px; font-weight: 600; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .dot.on { background: var(--online); }
-  .dot.off { background: var(--offline); }
-  .status-label { font-size: 11px; color: var(--muted); }
-  .mini-btn { background: var(--accent); color: #083a5c; padding: 5px 10px; font-size: 12px; border-radius: 8px; }
-  .req-btns { display: flex; gap: 6px; }
-  .btn-accept { background: var(--online); color: #fff; padding: 5px 10px; font-size: 12px; border-radius: 8px; }
-  .btn-decline { background: var(--offline); color: #fff; padding: 5px 10px; font-size: 12px; border-radius: 8px; }
-  .empty-note { color: var(--muted); font-size: 13px; padding: 6px 14px; }
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--panel2);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .stat-pill b { color: var(--text); }
+  .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--online); box-shadow: 0 0 0 3px rgba(22, 185, 120, 0.2); }
 
-  /* ---------- chat ---------- */
-  .chat-area { flex: 1; display: flex; flex-direction: column; background: var(--bg); min-width: 0; }
-  .chat-header { background: var(--panel); border-bottom: 2px solid var(--border); padding: 12px 20px; display: flex; align-items: center; gap: 12px; }
-  .chat-header .title { font-weight: 700; font-size: 17px; flex: 1; }
-  .messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-  .msg-row { display: flex; gap: 10px; align-items: flex-end; max-width: 75%; }
+  .me-chip {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--panel2);
+    border: 1.5px solid var(--border);
+    padding: 4px 13px 4px 5px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .me-chip:hover { border-color: var(--primary); background: var(--panel3); }
+  .me-chip .avatar-svg { width: 32px; height: 32px; border-width: 1.5px; }
+  .me-name { font-weight: 700; font-size: 13.5px; line-height: 1.2; }
+  .me-mood { font-size: 11px; color: var(--muted); max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .layout { display: flex; flex: 1; min-height: 0; }
+
+  /* ---------- sidebar ---------- */
+  .sidebar {
+    width: 310px;
+    background: rgba(255, 255, 255, 0.9);
+    border-right: 1.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .search-box-wrap { position: relative; }
+  .search-box-wrap input { width: 100%; padding-left: 34px; padding-right: 30px; background: var(--panel2); }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--muted); pointer-events: none; }
+  .search-clear {
+    position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+    background: transparent; color: var(--muted); padding: 3px 7px; font-size: 13px; border-radius: 6px; display: none;
+  }
+  .search-clear:hover { background: var(--panel3); color: var(--text); }
+
+  .side-section { padding: 13px 14px; border-bottom: 1.5px solid var(--panel2); }
+  .side-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .side-head h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .9px; color: var(--muted); font-weight: 700; }
+  .count-badge { background: var(--panel3); color: var(--primary-dark); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .side-scroll { flex: 1; overflow-y: auto; padding-bottom: 12px; }
+
+  .person {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 8px 10px;
+    margin: 2px 0;
+    border-radius: 12px;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: background .12s ease, border-color .12s ease;
+  }
+  .person:hover { background: var(--panel2); }
+  .person.active { background: #e4f2ff; border-color: #b8dcfa; }
+  .person .name { font-size: 14.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .av-wrap { position: relative; flex-shrink: 0; }
+  .av-dot {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+  }
+  .av-dot.on { background: var(--online); }
+  .av-dot.off { background: var(--offline); }
+
+  .status-label { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-btn { background: var(--panel3); color: var(--primary-dark); border: 1.5px solid var(--border); padding: 5px 10px; font-size: 12px; border-radius: 9px; flex-shrink: 0; }
+  .mini-btn:hover:not(:disabled) { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .req-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    background: var(--panel2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 6px;
+  }
+  .req-btns { display: flex; gap: 5px; flex-shrink: 0; }
+  .btn-accept { background: var(--online); color: #fff; padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-decline { background: #e5edf5; color: var(--muted); padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .empty-note { color: var(--muted); font-size: 13px; padding: 4px 2px; line-height: 1.4; }
+
+  /* ---------- chat & welcome hub ---------- */
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    position: relative;
+    background-color: #f4f9ff;
+    background-image: radial-gradient(rgba(59, 154, 232, 0.14) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .chat-header {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1.5px solid var(--border);
+    padding: 11px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .chat-header-info { flex: 1; min-width: 0; cursor: pointer; }
+  .chat-header .title { font-weight: 700; font-size: 16.5px; }
+  .messages { flex: 1; overflow-y: auto; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+
+  .msg-row { display: flex; gap: 9px; align-items: flex-end; max-width: 72%; }
   .msg-row.mine { align-self: flex-end; flex-direction: row-reverse; }
-  .bubble { background: var(--panel); border-radius: 14px; padding: 10px 14px; box-shadow: 0 2px 6px rgba(45,134,201,.10); word-break: break-word; }
-  .msg-row.mine .bubble { background: var(--primary); color: #fff; }
-  .bubble img { max-width: 220px; max-height: 220px; border-radius: 10px; display: block; margin-top: 6px; }
-  .bubble .sender { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-  .msg-row.mine .bubble .sender { color: #cfeaff; }
-  .composer { background: var(--panel); border-top: 2px solid var(--border); padding: 12px 20px; display: flex; gap: 10px; }
-  .composer input { flex: 1; }
-  .chat-empty { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 18px; text-align: center; padding: 30px; }
+  .msg-row .avatar-svg { width: 34px; height: 34px; border-width: 1.5px; }
+  .bubble {
+    background: #fff;
+    border: 1px solid var(--border-soft);
+    border-radius: 18px 18px 18px 5px;
+    padding: 10px 14px;
+    box-shadow: var(--shadow-sm);
+    word-break: break-word;
+    line-height: 1.42;
+    font-size: 14.5px;
+  }
+  .msg-row.mine .bubble {
+    background: linear-gradient(135deg, #4aa8f0 0%, var(--primary-dark) 100%);
+    color: #fff;
+    border-color: transparent;
+    border-radius: 18px 18px 5px 18px;
+  }
+  .bubble img { max-width: 240px; max-height: 240px; border-radius: 12px; display: block; margin-top: 4px; }
+  .bubble .sender { font-size: 11px; color: var(--muted); margin-bottom: 3px; font-weight: 700; }
+  .bubble .time { font-size: 10px; color: var(--muted); margin-top: 4px; text-align: right; opacity: 0.85; }
+  .msg-row.mine .bubble .sender, .msg-row.mine .bubble .time { color: rgba(255, 255, 255, 0.82); }
+
+  .composer-wrap {
+    padding: 12px 18px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-top: 1.5px solid var(--border);
+    position: relative;
+  }
+  .composer {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: var(--panel2);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 6px 5px 8px;
+  }
+  .composer:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3.5px rgba(59, 154, 232, 0.14); background: #fff; }
+  .composer input { flex: 1; border: none; background: transparent; padding: 7px 6px; box-shadow: none !important; }
+  .emoji-trigger { background: transparent; font-size: 19px; padding: 6px 9px; border-radius: 999px; }
+  .emoji-trigger:hover { background: var(--panel3); }
+  .send-btn { border-radius: 999px; padding: 9px 18px; }
+
+  .emoji-popover {
+    position: absolute;
+    bottom: 72px;
+    left: 18px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 10px;
+    box-shadow: var(--shadow-md);
+    display: none;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    z-index: 20;
+  }
+  .emoji-popover.open { display: grid; }
+  .emoji-btn { background: transparent; font-size: 20px; padding: 6px; border-radius: 8px; }
+  .emoji-btn:hover { background: var(--panel2); }
+
+  /* welcome hub */
+  .chat-empty { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; overflow-y: auto; }
+  .welcome-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    max-width: 450px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .welcome-banner {
+    height: 82px;
+    background: linear-gradient(135deg, #7fd0ff 0%, #3b9ae8 100%);
+  }
+  .welcome-body { padding: 0 26px 26px; }
+  .welcome-avatar { margin-top: -54px; margin-bottom: 10px; display: flex; justify-content: center; }
+  .welcome-avatar .avatar-svg { width: 104px; height: 104px; border-radius: 28px; border: 4px solid #fff; box-shadow: var(--shadow-sm); }
+  .welcome-card h2 { color: var(--text); font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  .welcome-mood { display: inline-block; background: var(--panel2); border: 1.5px solid var(--border); border-radius: 999px; padding: 5px 14px; font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 18px; }
+  .welcome-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+  .quick-friends { border-top: 1.5px solid var(--panel2); padding-top: 16px; }
+  .quick-friends-title { font-size: 11.5px; text-transform: uppercase; letter-spacing: .9px; color: var(--muted); margin-bottom: 10px; font-weight: 700; }
 
   /* ---------- avatar ---------- */
-  .avatar-svg { width: 44px; height: 44px; border-radius: 50%; background: var(--panel2); border: 2px solid var(--border); flex-shrink: 0; }
-  .bubble .avatar-svg { width: 32px; height: 32px; }
+  .avatar-svg { width: 42px; height: 42px; border-radius: 50%; background: var(--panel2); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(19, 44, 68, 0.12); flex-shrink: 0; overflow: hidden; display: block; }
 
-  /* ---------- modal ---------- */
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(29,58,82,.45); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  /* ---------- modals ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 38, 62, 0.48);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
   .modal-backdrop.open { display: flex; }
-  .modal { background: var(--panel); border-radius: var(--radius); padding: 26px; width: 500px; max-width: 100%; max-height: 90vh; overflow-y: auto; }
-  .modal h2 { color: var(--primary-dark); margin-bottom: 14px; }
-  .builder-row { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 16px; }
-  .builder-preview { flex-shrink: 0; background: var(--panel2); border: 2px solid var(--border); border-radius: var(--radius); padding: 10px; }
-  .builder-preview .avatar-svg { width: 120px; height: 120px; border-radius: 20px; }
+  .modal {
+    background: var(--panel);
+    border-radius: 22px;
+    padding: 24px;
+    width: 520px;
+    max-width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    border: 1.5px solid rgba(255, 255, 255, 0.8);
+  }
+  .modal.studio-modal { width: 720px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .modal-head h2 { color: var(--text); font-size: 20px; font-weight: 800; }
+  .modal-close { background: var(--panel2); color: var(--muted); width: 32px; height: 32px; border-radius: 999px; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .modal-close:hover { background: var(--panel3); color: var(--text); }
+
+  .builder-row { display: flex; gap: 22px; align-items: flex-start; margin-bottom: 18px; }
+  .builder-preview-col {
+    width: 185px;
+    flex-shrink: 0;
+    text-align: center;
+    background: var(--panel2);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 16px 14px;
+  }
+  .builder-preview-col .avatar-svg { width: 138px; height: 138px; border-radius: 26px; margin: 0 auto 10px; border: 3px solid #fff; box-shadow: var(--shadow-sm); }
   .builder-controls { flex: 1; min-width: 0; }
-  .builder-controls label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; font-weight: 700; }
-  .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
-  .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 2px var(--border); cursor: pointer; }
-  .swatch.sel { box-shadow: 0 0 0 3px var(--primary); }
-  .choice-row { display: flex; gap: 6px; flex-wrap: wrap; }
-  .choice { background: var(--panel2); border: 2px solid var(--border); padding: 6px 12px; font-size: 13px; color: var(--text); }
-  .choice.sel { border-color: var(--primary); background: var(--accent); }
-  @media (max-width: 700px) {
+  .studio-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; border-bottom: 1.5px solid var(--panel2); padding-bottom: 10px; }
+  .studio-tab { background: var(--panel2); color: var(--muted); border: 1.5px solid transparent; padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+  .studio-tab:hover { color: var(--text); }
+  .studio-tab.active { background: #e3f2ff; color: var(--primary-dark); border-color: var(--primary); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .builder-controls label { display: block; font-size: 11.5px; color: var(--muted); margin: 12px 0 6px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; }
+  .builder-controls label:first-child { margin-top: 2px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatch { width: 27px; height: 27px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 0 1.5px var(--border); cursor: pointer; transition: transform .1s ease; }
+  .swatch:hover { transform: scale(1.08); }
+  .swatch.sel { box-shadow: 0 0 0 3px var(--primary); transform: scale(1.1); }
+  .choice-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-start; }
+  .choice { background: var(--panel2); border: 1.5px solid var(--border); padding: 6px 12px; font-size: 13px; color: var(--text); border-radius: 10px; }
+  .choice:hover { border-color: #a6d3f7; }
+  .choice.sel { border-color: var(--primary); background: #dff0ff; color: var(--primary-dark); }
+
+  @media (max-width: 720px) {
     .layout { flex-direction: column; }
-    .sidebar { width: 100%; height: 45%; border-right: none; border-bottom: 2px solid var(--border); }
+    .sidebar { width: 100%; height: 42%; border-right: none; border-bottom: 1.5px solid var(--border); }
+    .builder-row { flex-direction: column; align-items: stretch; }
+    .builder-preview-col { width: 100%; }
+    .msg-row { max-width: 88%; }
   }
 </style>
 </head>
@@ -113,33 +514,54 @@
 <!-- ============ AUTH SCREEN ============ -->
 <div id="authScreen" class="center-screen">
   <div class="auth-card">
-    <div style="font-size:44px">🫧</div>
+    <div class="brand-badge">🫧</div>
     <h1>ChatPal</h1>
-    <p class="tagline">A fun, friendly place to chat with your friends</p>
+    <p class="tagline">A clean, friendly place to chat with friends</p>
 
-    <!-- sign up -->
-    <div id="signupForm">
-      <input id="suUsername" type="text" placeholder="Pick a username" maxlength="20" autocomplete="off">
-      <input id="suPassword" type="password" placeholder="Pick a password (6+ characters)">
-      <div class="msg-error" id="suError"></div>
-      <button class="btn-primary wide" onclick="signUp()">Create my account &amp; avatar</button>
-      <div class="tab-switch">Already have an account? <a onclick="showTab('login')">Log in</a></div>
+    <div class="auth-tabs">
+      <button type="button" id="tabLoginBtn" class="auth-tab active" onclick="showTab('login')">Log in</button>
+      <button type="button" id="tabSignupBtn" class="auth-tab" onclick="showTab('signup')">Sign up</button>
     </div>
 
     <!-- log in -->
-    <div id="loginForm" style="display:none">
-      <input id="liUsername" type="text" placeholder="Username" autocomplete="off">
-      <input id="liPassword" type="password" placeholder="Password">
+    <form id="loginForm" onsubmit="event.preventDefault(); logIn();">
+      <div class="field-group">
+        <label for="liUsername">Username</label>
+        <input id="liUsername" type="text" placeholder="Enter your username" autocomplete="username">
+      </div>
+      <div class="field-group">
+        <label for="liPassword">Password</label>
+        <div class="pw-wrap">
+          <input id="liPassword" type="password" placeholder="Enter your password" autocomplete="current-password">
+          <button type="button" class="pw-toggle" onclick="togglePw('liPassword', this)" title="Show password">👁️</button>
+        </div>
+      </div>
       <div class="msg-error" id="liError"></div>
-      <button class="btn-primary wide" onclick="logIn()">Log in</button>
-      <div class="tab-switch">New here? <a onclick="showTab('signup')">Sign up</a></div>
-    </div>
+      <button id="liBtn" type="submit" class="btn-primary wide">Log in</button>
+    </form>
 
-    <!-- remembered accounts (stay-logged-in / quick switch) -->
-    <div id="rememberedBox" style="display:none; margin-top:18px">
-      <div style="font-size:12px; color:var(--muted); font-weight:700; margin-bottom:6px">SWITCH ACCOUNT</div>
-      <div id="rememberedList" class="choice-row"></div>
-      <button class="btn-ghost" style="margin-top:10px; font-size:12px" onclick="forgetAccounts()">Forget saved accounts</button>
+    <!-- sign up -->
+    <form id="signupForm" style="display:none" onsubmit="event.preventDefault(); signUp();">
+      <div class="field-group">
+        <label for="suUsername">Username</label>
+        <input id="suUsername" type="text" placeholder="Pick a username (3–20 chars)" maxlength="20" autocomplete="username">
+      </div>
+      <div class="field-group">
+        <label for="suPassword">Password</label>
+        <div class="pw-wrap">
+          <input id="suPassword" type="password" placeholder="At least 6 characters" autocomplete="new-password">
+          <button type="button" class="pw-toggle" onclick="togglePw('suPassword', this)" title="Show password">👁️</button>
+        </div>
+      </div>
+      <div class="msg-error" id="suError"></div>
+      <button id="suBtn" type="submit" class="btn-primary wide">Create account &amp; build 2D avatar</button>
+    </form>
+
+    <!-- remembered accounts -->
+    <div id="rememberedBox" class="remembered-box" style="display:none">
+      <div class="remembered-title">Saved accounts</div>
+      <div id="rememberedList" class="choice-row" style="justify-content:center; margin-bottom:10px"></div>
+      <button type="button" class="btn-ghost" style="font-size:12px; padding:5px 11px" onclick="forgetAccounts()">Clear saved accounts</button>
     </div>
   </div>
 </div>
@@ -147,86 +569,180 @@
 <!-- ============ MAIN APP ============ -->
 <div id="app">
   <div class="topbar">
-    <h1>🫧 ChatPal</h1>
-    <span class="stat-pill">👥 Accounts: <b id="statUsers">0</b></span>
-    <span class="stat-pill">🟢 Online now: <b id="statOnline">0</b></span>
+    <div class="brand-inline"><span>🫧</span><span>ChatPal</span></div>
+    <span class="stat-pill">👥 <b id="statUsers">0</b></span>
+    <span class="stat-pill"><span class="pulse-dot"></span> <b id="statOnline">0</b> online</span>
     <div class="spacer"></div>
-    <span id="meName" style="font-weight:700"></span>
+    <div class="me-chip" onclick="openAvatarBuilder()" title="Customize your 2D avatar &amp; mood">
+      <div id="meMiniAvatar"></div>
+      <div>
+        <div id="meName" class="me-name"></div>
+        <div id="meMoodBadge" class="me-mood"></div>
+      </div>
+    </div>
     <button class="btn-ghost" id="adminBtn" style="display:none" onclick="openAdmin()">🛡️ Admin</button>
-    <button class="btn-ghost" onclick="openAvatarBuilder()">🎨 My avatar</button>
-    <button class="btn-ghost" onclick="switchAccount()">🔀 Switch account</button>
+    <button class="btn-ghost" onclick="openAvatarBuilder()">🎨 Avatar</button>
+    <button class="btn-ghost" onclick="switchAccount()">🔀 Switch</button>
     <button class="btn-danger" onclick="logOut()">Log out</button>
   </div>
 
   <div class="layout">
     <div class="sidebar">
       <div class="side-section">
-        <h3>Find people</h3>
-        <input id="searchBox" type="text" placeholder="Search username..." style="width:100%" oninput="renderSearch()">
+        <div class="search-box-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="searchBox" type="text" placeholder="Search people..." oninput="renderSearch()">
+          <button type="button" id="searchClear" class="search-clear" onclick="document.getElementById('searchBox').value=''; renderSearch();">✕</button>
+        </div>
       </div>
       <div class="side-scroll">
         <div class="side-section">
-          <h3>Friend requests</h3>
+          <div class="side-head"><h3>Friend requests</h3><span id="reqCount" class="count-badge" style="display:none">0</span></div>
           <div id="requestsList"><div class="empty-note">No requests right now.</div></div>
         </div>
-        <div class="side-section">
-          <h3>Search results</h3>
-          <div id="searchResults"><div class="empty-note">Type a username above to find friends.</div></div>
+        <div class="side-section" id="searchSection" style="display:none">
+          <div class="side-head"><h3>Search results</h3></div>
+          <div id="searchResults"></div>
         </div>
-        <div class="side-section">
-          <h3>My friends</h3>
-          <div id="friendsList"><div class="empty-note">You have no friends yet — search for someone above!</div></div>
+        <div class="side-section" style="border-bottom:none">
+          <div class="side-head"><h3>My friends</h3><span id="friendCount" class="count-badge">0</span></div>
+          <div id="friendsList"><div class="empty-note">You have no friends yet — search above to add someone!</div></div>
         </div>
       </div>
     </div>
 
     <div class="chat-area">
-      <div id="chatEmpty" class="chat-empty">👆 Pick a friend from the list to start chatting!<br>Sessions are private — only you and your friend can see them.</div>
-      <div id="chatView" style="display:none; flex:1; flex-direction:column;">
+      <!-- welcome hub -->
+      <div id="chatEmpty" class="chat-empty">
+        <div class="welcome-card">
+          <div class="welcome-banner"></div>
+          <div class="welcome-body">
+            <div id="welcomeAvatar" class="welcome-avatar"></div>
+            <h2 id="welcomeName">Welcome!</h2>
+            <div id="welcomeMood" class="welcome-mood">💬 Ready to chat</div>
+            <div class="welcome-actions">
+              <button class="btn-primary" onclick="openAvatarBuilder()">🎨 Customize 2D Avatar &amp; Mood</button>
+            </div>
+            <div class="quick-friends">
+              <div class="quick-friends-title">Your friends</div>
+              <div id="welcomeQuickFriends" class="choice-row" style="justify-content:center">
+                <div class="empty-note">Search for a username on the left to add friends!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- active chat -->
+      <div id="chatView" style="display:none; flex:1; flex-direction:column; min-height:0;">
         <div class="chat-header">
-          <div id="chatAvatar"></div>
-          <div class="title" id="chatTitle"></div>
-          <span id="chatStatus" class="status-label"></span>
+          <div id="chatAvatar" class="av-wrap" style="cursor:pointer" onclick="openFriendPeek()"></div>
+          <div class="chat-header-info" onclick="openFriendPeek()">
+            <div class="title" id="chatTitle"></div>
+            <div style="display:flex; gap:8px; align-items:center">
+              <span id="chatStatus" class="status-label"></span>
+              <span id="chatMood" class="status-label"></span>
+            </div>
+          </div>
           <button class="btn-danger" id="blockBtn" onclick="toggleBlock()">🚫 Block</button>
         </div>
         <div class="messages" id="messages"></div>
-        <div class="composer">
-          <input id="msgInput" type="text" placeholder="Type a message... (paste a GIF link to send a GIF!)" onkeydown="if(event.key==='Enter')sendMessage()">
-          <button class="btn-primary" onclick="sendMessage()">Send</button>
+        <div class="composer-wrap">
+          <div id="emojiPicker" class="emoji-popover"></div>
+          <div class="composer">
+            <button class="emoji-trigger" type="button" onclick="toggleEmojiPicker()" title="Insert emoji">😊</button>
+            <input id="msgInput" type="text" placeholder="Type a message or paste an image/GIF link..." onkeydown="if(event.key==='Enter')sendMessage()">
+            <button class="btn-primary send-btn" onclick="sendMessage()">Send</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ============ AVATAR BUILDER ============ -->
-<div class="modal-backdrop" id="avatarModal">
-  <div class="modal">
-    <h2>🎨 Create your 2D avatar</h2>
+<!-- ============ 2D AVATAR STUDIO ============ -->
+<div class="modal-backdrop" id="avatarModal" onclick="if(event.target===this && !firstTimeAvatar)cancelAvatar()">
+  <div class="modal studio-modal">
+    <div class="modal-head">
+      <h2>🎨 2D Avatar Studio</h2>
+      <button type="button" class="modal-close" onclick="cancelAvatar()" title="Close">✕</button>
+    </div>
+
     <div class="builder-row">
-      <div class="builder-preview"><div id="builderPreview"></div></div>
+      <div class="builder-preview-col">
+        <div id="builderPreview"></div>
+        <div id="previewName" style="font-weight:700; font-size:15px; margin-bottom:3px"></div>
+        <div id="previewMood" class="status-label" style="max-width:100%; margin-bottom:12px"></div>
+        <button type="button" class="btn-ghost" style="width:100%; font-size:13px" onclick="randomizeAvatar()">🎲 Randomize</button>
+      </div>
+
       <div class="builder-controls">
-        <label>Skin color</label><div class="swatches" id="skinSwatches"></div>
-        <label>Hair style</label><div class="choice-row" id="hairChoices"></div>
-        <label>Hair color</label><div class="swatches" id="hairSwatches"></div>
-        <label>Eyes</label><div class="choice-row" id="eyeChoices"></div>
-        <label>Mouth</label><div class="choice-row" id="mouthChoices"></div>
-        <label>Shirt color</label><div class="swatches" id="shirtSwatches"></div>
+        <div class="studio-tabs" id="avatarTabs">
+          <button type="button" class="studio-tab active" onclick="switchStudioTab('tabFace', this)">😊 Face</button>
+          <button type="button" class="studio-tab" onclick="switchStudioTab('tabHair', this)">💇 Hair &amp; Hats</button>
+          <button type="button" class="studio-tab" onclick="switchStudioTab('tabOutfit', this)">👕 Outfit &amp; Gear</button>
+          <button type="button" class="studio-tab" onclick="switchStudioTab('tabMore', this)">✨ Backdrop &amp; Mood</button>
+        </div>
+
+        <div id="tabFace" class="tab-panel active">
+          <label>Skin tone</label><div class="swatches" id="skinSwatches"></div>
+          <label>Eyes</label><div class="choice-row" id="eyeChoices"></div>
+          <label>Eyebrows</label><div class="choice-row" id="browChoices"></div>
+          <label>Mouth</label><div class="choice-row" id="mouthChoices"></div>
+          <label>Cheeks &amp; Details</label><div class="choice-row" id="cheekChoices"></div>
+        </div>
+
+        <div id="tabHair" class="tab-panel">
+          <label>Hair style</label><div class="choice-row" id="hairChoices"></div>
+          <label>Hair color</label><div class="swatches" id="hairSwatches"></div>
+          <label>Hat / Headwear</label><div class="choice-row" id="hatChoices"></div>
+        </div>
+
+        <div id="tabOutfit" class="tab-panel">
+          <label>Glasses &amp; Visors</label><div class="choice-row" id="glassesChoices"></div>
+          <label>Outfit style</label><div class="choice-row" id="shirtStyleChoices"></div>
+          <label>Outfit color</label><div class="swatches" id="shirtSwatches"></div>
+        </div>
+
+        <div id="tabMore" class="tab-panel">
+          <label>Backdrop</label><div class="swatches" id="bgSwatches"></div>
+          <label>Mood preset</label><div class="choice-row" id="moodPresets"></div>
+          <label>Custom status message</label>
+          <input id="moodTextInput" type="text" maxlength="40" placeholder="e.g. Down to chat!" style="width:100%" oninput="updateMoodDraft(this.value)">
+        </div>
       </div>
     </div>
+
     <div style="display:flex; gap:10px; justify-content:flex-end">
-      <button class="btn-ghost" onclick="cancelAvatar()">Cancel</button>
-      <button class="btn-primary" onclick="saveAvatar()">Save avatar</button>
+      <button type="button" id="cancelAvatarBtn" class="btn-ghost" onclick="cancelAvatar()">Cancel</button>
+      <button type="button" id="saveAvatarBtn" class="btn-primary" onclick="saveAvatar()">💾 Save Avatar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FRIEND PEEK MODAL ============ -->
+<div class="modal-backdrop" id="peekModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal" style="width:360px; text-align:center">
+    <div id="peekAvatar" style="display:flex; justify-content:center; margin-bottom:12px"></div>
+    <h2 id="peekName" style="margin-bottom:4px"></h2>
+    <div id="peekStatus" class="status-label" style="max-width:100%; margin-bottom:8px"></div>
+    <div id="peekMood" class="welcome-mood"></div>
+    <div style="display:flex; gap:10px; justify-content:center">
+      <button class="btn-danger" id="peekBlockBtn" onclick="toggleBlock(); document.getElementById('peekModal').classList.remove('open');"></button>
+      <button class="btn-ghost" onclick="document.getElementById('peekModal').classList.remove('open')">Close</button>
     </div>
   </div>
 </div>
 
 <!-- ============ ADMIN PANEL ============ -->
-<div class="modal-backdrop" id="adminModal">
+<div class="modal-backdrop" id="adminModal" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="modal">
-    <h2>🛡️ Admin panel</h2>
+    <div class="modal-head">
+      <h2>🛡️ Admin panel</h2>
+      <button type="button" class="modal-close" onclick="document.getElementById('adminModal').classList.remove('open')">✕</button>
+    </div>
     <p style="font-size:13px; color:var(--muted); margin-bottom:12px">Only <b>L_VIS</b> can see this. Ban stops someone from logging in; delete removes their account.</p>
-    <div id="adminList" style="max-height:45vh; overflow-y:auto"></div>
+    <div id="adminList" style="max-height:48vh; overflow-y:auto"></div>
     <div style="display:flex; justify-content:flex-end; margin-top:14px">
       <button class="btn-ghost" onclick="document.getElementById('adminModal').classList.remove('open')">Close</button>
     </div>
@@ -238,154 +754,203 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-/* =====================================================================
-   1) PASTE YOUR FIREBASE CONFIG HERE (see README.md, takes ~5 minutes)
-   ===================================================================== */
 const firebaseConfig = {
   apiKey: "AIzaSyAvGWwJpSTTAqWGjwrlq19ab9tKpC6tZ74",
   authDomain: "chatpal-e16eb.firebaseapp.com",
   projectId: "chatpal-e16eb",
   storageBucket: "chatpal-e16eb.firebasestorage.app",
   messagingSenderId: "438919726485",
-  appId: "1:438919726485:web:496d7611c09cff507ea29c",
+  appId: "1:438919726485:web:496d7611c09cff507ea29c"
 };
 
-/* Username-only sign up / log in is done by mapping username -> a
-   hidden email like "username@chatpal.internal". Firebase still protects
-   the password with real authentication. Nobody ever sees the email. */
 const AUTH_DOMAIN_SUFFIX = "@chatpal.internal";
-
-/* The user who registers the username below becomes the ADMIN.
-   Admins can ban/unban accounts and delete accounts from the 🛡️ panel. */
 const ADMIN_USERNAME = "l_vis";
-
-/* Stay-logged-in: Firebase keeps the session even after closing the
-   browser, and remembered accounts let you switch accounts quickly. */
 const REMEMBER_KEY = "chatpal_remembered";
-function rememberedAccounts() {
-  try { return JSON.parse(localStorage.getItem(REMEMBER_KEY)) || []; } catch (e) { return []; }
-}
-function rememberAccount(username) {
-  const list = rememberedAccounts().filter(u => u !== username);
-  list.unshift(username);
-  localStorage.setItem(REMEMBER_KEY, JSON.stringify(list.slice(0, 5)));
-}
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); // keeps you logged in
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+
+/* safe storage helpers */
+function storageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function storageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function storageRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
 /* ============================ state ============================ */
-let me = null;            // my user doc {uid, username, avatar, friends, blocked}
+let me = null;
 let myUid = null;
-let allUsers = {};        // uid -> user doc (live)
-let activeChatUid = null; // friend uid currently open
+let allUsers = {};
+let activeChatUid = null;
 let unsubUsers = null, unsubMsgs = null, unsubRequests = null, unsubSent = null;
+let presenceTimer = null;
 let builderDraft = null;
 let firstTimeAvatar = false;
+let authFlowInProgress = false;
 
-/* ============================ avatar rendering ============================ */
-const SKINS  = ["#ffe0c7","#f3c99b","#d9a06b","#a8713f","#7a4a26","#5a3418"];
-const HAIRC  = ["#2b2b2b","#5b3a1e","#8a5a2b","#c99b52","#e8d28a","#b23b2e","#6a4de8","#3aa8e8","#e86ab0","#4cc26e"];
-const SHIRTS = ["#4aa8e8","#34c26e","#e86ab0","#f2b53a","#8a5ae8","#e85a5a","#2b3a52","#42d6c8"];
-const HAIRS  = ["short","spiky","long","bald"];
-const EYES   = ["happy","normal","wink","sleepy"];
-const MOUTHS = ["smile","grin","open","calm"];
+/* ============================ avatar options & rendering ============================ */
+const SKINS   = ["#ffe0c7","#f3c99b","#d9a06b","#a8713f","#7a4a26","#5a3418","#d8f0ff","#eadcff"];
+const HAIRC   = ["#2b2b2b","#5b3a1e","#8a5a2b","#c99b52","#e8d28a","#b23b2e","#6a4de8","#3aa8e8","#e86ab0","#4cc26e","#ffffff","#ff8f40"];
+const SHIRTS  = ["#3b9ae8","#16b978","#e86ab0","#f2b53a","#8a5ae8","#e85a5a","#2b3a52","#42d6c8","#ff8f40","#ffffff"];
+const BGS     = ["#eaf6ff","#d6f5e3","#f6e2ff","#ffe8d6","#fff6cc","#23344d","#ffd6e7","#d6e4ff"];
+const HAIRS   = ["short","spiky","long","curly","bob","ponytail","mohawk","bald"];
+const EYES    = ["happy","normal","wink","sleepy","sparkle","cool","dizzy"];
+const BROWS   = ["none","normal","arched","serious","worried"];
+const MOUTHS  = ["smile","grin","open","calm","cat","tongue","smirk"];
+const CHEEKS  = ["none","blush","freckles","bandaid"];
+const HATS    = ["none","cap","beanie","crown","catEars","headphones","halo"];
+const GLASSES = ["none","round","square","sunglasses","visor"];
+const SHIRT_STYLES = ["crew","hoodie","collar","striped","star"];
+const MOOD_PRESETS = ["💬 Ready to chat","🎮 Gaming","🎵 Vibing","📚 Studying","😴 Sleepy","✨ Feeling awesome"];
+const QUICK_EMOJIS = ["😀","😂","😍","😎","🤩","🥳","🤔","😭","🔥","✨","👍","❤️","🎉","🫧","🐾","👋"];
+
+function safeColor(c, fallback) {
+  return (typeof c === "string" && /^#[0-9a-fA-F]{3,8}$/.test(c)) ? c : fallback;
+}
+
+function defaultAvatar(saved) {
+  return {
+    skin: SKINS[0], hairColor: HAIRC[3], hair: "short",
+    eyes: "happy", brows: "none", mouth: "smile", cheek: "none",
+    hat: "none", glasses: "none", shirt: SHIRTS[0], shirtStyle: "crew",
+    bg: BGS[0], mood: "💬 Ready to chat", saved: !!saved
+  };
+}
 
 function avatarSVG(a) {
   a = a || {};
-  const skin = a.skin || "#ffe0c7", hair = a.hairColor || "#5b3a1e",
-        style = a.hair || "short", eyes = a.eyes || "happy",
-        mouth = a.mouth || "smile", shirt = a.shirt || "#4aa8e8";
-  let hairSVG = "";
-  if (style === "short") hairSVG = `<path d="M20 34 Q20 14 50 14 Q80 14 80 34 Q80 24 70 22 Q55 18 45 20 Q28 22 26 34 Z" fill="${hair}"/>`;
-  if (style === "spiky") hairSVG = `<path d="M20 34 L26 16 L34 30 L40 12 L48 28 L54 12 L62 28 L70 14 L76 30 L80 34 Q80 22 68 20 Q52 16 40 20 Q26 24 20 34 Z" fill="${hair}"/>`;
-  if (style === "long")  hairSVG = `<path d="M16 60 Q14 16 50 14 Q86 16 84 60 L76 60 Q80 30 68 24 Q52 18 40 24 Q26 30 24 60 Z" fill="${hair}"/>`;
+  const skin = safeColor(a.skin, "#ffe0c7");
+  const hair = safeColor(a.hairColor, "#5b3a1e");
+  const shirt = safeColor(a.shirt, "#3b9ae8");
+  const bg = safeColor(a.bg, "#f2faff");
+  const style = a.hair || "short";
+  const eyes = a.eyes || "happy";
+  const brows = a.brows || "none";
+  const mouth = a.mouth || "smile";
+  const cheek = a.cheek || "none";
+  const hat = a.hat || "none";
+  const glasses = a.glasses || "none";
+  const shirtStyle = a.shirtStyle || "crew";
+
+  let backHair = "", frontHair = "";
+  if (style === "short") {
+    frontHair = `<path d="M22 39 Q22 17 50 17 Q78 17 78 39 Q75 27 65 25 Q52 21 38 25 Q26 27 22 39 Z" fill="${hair}"/>`;
+  } else if (style === "spiky") {
+    frontHair = `<path d="M22 40 L25 20 L34 31 L41 13 L49 29 L56 12 L63 29 L72 17 L76 32 L78 40 Q74 27 64 25 Q50 21 36 25 Q26 28 22 40 Z" fill="${hair}"/>`;
+  } else if (style === "long") {
+    backHair = `<path d="M18 46 Q18 16 50 16 Q82 16 82 46 L84 84 Q76 88 68 83 L68 58 L32 58 L32 83 Q24 88 16 84 Z" fill="${hair}"/>`;
+    frontHair = `<path d="M22 39 Q24 17 50 17 Q76 17 78 39 Q70 26 56 24 Q42 24 28 31 Z" fill="${hair}"/>`;
+  } else if (style === "curly") {
+    backHair = `<g fill="${hair}"><circle cx="24" cy="34" r="10"/><circle cx="34" cy="22" r="11"/><circle cx="50" cy="18" r="12"/><circle cx="66" cy="22" r="11"/><circle cx="76" cy="34" r="10"/><circle cx="21" cy="48" r="9"/><circle cx="79" cy="48" r="9"/></g>`;
+    frontHair = `<g fill="${hair}"><circle cx="36" cy="24" r="7"/><circle cx="50" cy="21" r="8"/><circle cx="64" cy="24" r="7"/></g>`;
+  } else if (style === "bob") {
+    backHair = `<path d="M19 46 Q19 16 50 16 Q81 16 81 46 L81 66 Q72 68 68 62 L32 62 Q28 68 19 66 Z" fill="${hair}"/>`;
+    frontHair = `<path d="M22 38 Q25 17 50 17 Q75 17 78 38 Q65 28 50 30 Q35 28 22 38 Z" fill="${hair}"/>`;
+  } else if (style === "ponytail") {
+    backHair = `<path d="M62 18 Q88 14 86 44 Q82 54 74 48 Q78 34 66 26 Z" fill="${hair}"/>`;
+    frontHair = `<path d="M22 39 Q22 17 50 17 Q78 17 78 39 Q70 26 50 23 Q32 25 22 39 Z" fill="${hair}"/>`;
+  } else if (style === "mohawk") {
+    frontHair = `<path d="M43 26 L41 7 L50 12 L59 7 L57 26 Z" fill="${hair}"/>`;
+  }
+
+  let shirtSVG = `<path d="M23 102 Q23 75 50 75 Q77 75 77 102 Z" fill="${shirt}"/>`;
+  if (shirtStyle === "hoodie") {
+    shirtSVG += `<path d="M36 77 Q50 86 64 77" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="3" stroke-linecap="round"/>
+      <line x1="44" y1="81" x2="44" y2="95" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+      <line x1="56" y1="81" x2="56" y2="95" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.85"/>`;
+  } else if (shirtStyle === "collar") {
+    shirtSVG += `<path d="M41 76 L50 87 L59 76" fill="#fff" opacity="0.9"/>`;
+  } else if (shirtStyle === "striped") {
+    shirtSVG += `<rect x="26" y="84" width="48" height="4" fill="rgba(255,255,255,0.45)"/><rect x="23" y="93" width="54" height="4" fill="rgba(255,255,255,0.45)"/>`;
+  } else if (shirtStyle === "star") {
+    shirtSVG += `<polygon points="50,81 52.3,86.5 58,86.8 53.5,90.4 55,96 50,92.8 45,96 46.5,90.4 42,86.8 47.7,86.5" fill="#ffd95a"/>`;
+  }
+
   let eyeSVG = "";
-  if (eyes === "happy") eyeSVG = `<path d="M33 46 Q38 41 43 46" stroke="#1d3a52" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M57 46 Q62 41 67 46" stroke="#1d3a52" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
-  if (eyes === "normal") eyeSVG = `<circle cx="38" cy="46" r="4" fill="#1d3a52"/><circle cx="62" cy="46" r="4" fill="#1d3a52"/>`;
-  if (eyes === "wink")   eyeSVG = `<circle cx="38" cy="46" r="4" fill="#1d3a52"/><path d="M56 46 Q62 41 68 46" stroke="#1d3a52" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
-  if (eyes === "sleepy") eyeSVG = `<path d="M33 47 L43 47" stroke="#1d3a52" stroke-width="3.5" stroke-linecap="round"/><path d="M57 47 L67 47" stroke="#1d3a52" stroke-width="3.5" stroke-linecap="round"/>`;
+  if (eyes === "happy") eyeSVG = `<path d="M34 47 Q39 42 44 47" stroke="#132c44" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M56 47 Q61 42 66 47" stroke="#132c44" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+  else if (eyes === "normal") eyeSVG = `<circle cx="39" cy="47" r="4" fill="#132c44"/><circle cx="61" cy="47" r="4" fill="#132c44"/>`;
+  else if (eyes === "wink") eyeSVG = `<circle cx="39" cy="47" r="4" fill="#132c44"/><path d="M55 47 Q61 42 67 47" stroke="#132c44" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+  else if (eyes === "sleepy") eyeSVG = `<path d="M34 48 L44 48" stroke="#132c44" stroke-width="3.4" stroke-linecap="round"/><path d="M56 48 L66 48" stroke="#132c44" stroke-width="3.4" stroke-linecap="round"/>`;
+  else if (eyes === "sparkle") eyeSVG = `<circle cx="39" cy="47" r="5" fill="#132c44"/><circle cx="37.5" cy="45" r="1.8" fill="#fff"/><circle cx="40.5" cy="49" r="0.9" fill="#fff"/><circle cx="61" cy="47" r="5" fill="#132c44"/><circle cx="59.5" cy="45" r="1.8" fill="#fff"/><circle cx="62.5" cy="49" r="0.9" fill="#fff"/>`;
+  else if (eyes === "cool") eyeSVG = `<path d="M33 46 Q39 49 45 46" stroke="#132c44" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="39" cy="46" r="2.6" fill="#132c44"/><path d="M55 46 Q61 49 67 46" stroke="#132c44" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="61" cy="46" r="2.6" fill="#132c44"/>`;
+  else if (eyes === "dizzy") eyeSVG = `<path d="M35 44 L43 50 M43 44 L35 50" stroke="#132c44" stroke-width="2.8" stroke-linecap="round"/><path d="M57 44 L65 50 M65 44 L57 50" stroke="#132c44" stroke-width="2.8" stroke-linecap="round"/>`;
+
+  let browSVG = "";
+  if (brows === "normal") browSVG = `<path d="M34 38 Q39 36 44 38 M56 38 Q61 36 66 38" stroke="#132c44" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
+  else if (brows === "arched") browSVG = `<path d="M33 39 Q39 34 45 38 M55 38 Q61 34 67 39" stroke="#132c44" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
+  else if (brows === "serious") browSVG = `<path d="M34 36 L44 39 M66 36 L56 39" stroke="#132c44" stroke-width="2.5" stroke-linecap="round"/>`;
+  else if (brows === "worried") browSVG = `<path d="M34 39 L44 36 M66 39 L56 36" stroke="#132c44" stroke-width="2.3" stroke-linecap="round"/>`;
+
   let mouthSVG = "";
-  if (mouth === "smile") mouthSVG = `<path d="M40 60 Q50 68 60 60" stroke="#1d3a52" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
-  if (mouth === "grin")  mouthSVG = `<path d="M38 58 Q50 70 62 58 Z" fill="#1d3a52"/><path d="M40 59 L60 59" stroke="#fff" stroke-width="2"/>`;
-  if (mouth === "open")  mouthSVG = `<ellipse cx="50" cy="62" rx="8" ry="6" fill="#1d3a52"/><ellipse cx="50" cy="65" rx="4" ry="2.5" fill="#e86a6a"/>`;
-  if (mouth === "calm")  mouthSVG = `<path d="M42 62 L58 62" stroke="#1d3a52" stroke-width="3.5" stroke-linecap="round"/>`;
+  if (mouth === "smile") mouthSVG = `<path d="M41 60 Q50 67 59 60" stroke="#132c44" stroke-width="3.3" fill="none" stroke-linecap="round"/>`;
+  else if (mouth === "grin") mouthSVG = `<path d="M39 58 Q50 70 61 58 Z" fill="#132c44"/><path d="M41 59 L59 59" stroke="#fff" stroke-width="2"/>`;
+  else if (mouth === "open") mouthSVG = `<ellipse cx="50" cy="61" rx="7.5" ry="5.5" fill="#132c44"/><ellipse cx="50" cy="64" rx="4" ry="2.2" fill="#e86a6a"/>`;
+  else if (mouth === "calm") mouthSVG = `<path d="M43 61 L57 61" stroke="#132c44" stroke-width="3.2" stroke-linecap="round"/>`;
+  else if (mouth === "cat") mouthSVG = `<path d="M41 60 Q45.5 64 50 60 Q54.5 64 59 60" stroke="#132c44" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+  else if (mouth === "tongue") mouthSVG = `<path d="M41 59 Q50 65 59 59" stroke="#132c44" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M46 61 Q50 70 54 61 Z" fill="#ff7a90"/>`;
+  else if (mouth === "smirk") mouthSVG = `<path d="M42 62 Q52 63 59 58" stroke="#132c44" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+
+  let cheekSVG = "";
+  if (cheek === "blush") cheekSVG = `<ellipse cx="29" cy="55" rx="5.5" ry="3" fill="#ff8fa3" opacity="0.55"/><ellipse cx="71" cy="55" rx="5.5" ry="3" fill="#ff8fa3" opacity="0.55"/>`;
+  else if (cheek === "freckles") cheekSVG = `<g fill="#a86843" opacity="0.65"><circle cx="29" cy="53" r="1.2"/><circle cx="33" cy="55" r="1.2"/><circle cx="27" cy="56" r="1.2"/><circle cx="71" cy="53" r="1.2"/><circle cx="67" cy="55" r="1.2"/><circle cx="73" cy="56" r="1.2"/></g>`;
+  else if (cheek === "bandaid") cheekSVG = `<g transform="rotate(-15 68 55)"><rect x="61" y="52" width="14" height="6" rx="2.5" fill="#f7d7b5" stroke="#c99b6b" stroke-width="1"/><rect x="66" y="52" width="4" height="6" fill="#fff" opacity="0.65"/></g>`;
+
+  let glassesSVG = "";
+  if (glasses === "round") glassesSVG = `<circle cx="39" cy="47" r="9" fill="rgba(255,255,255,0.22)" stroke="#132c44" stroke-width="2.4"/><circle cx="61" cy="47" r="9" fill="rgba(255,255,255,0.22)" stroke="#132c44" stroke-width="2.4"/><path d="M48 47 L52 47 M22 45 L30 47 M70 47 L78 45" stroke="#132c44" stroke-width="2.3"/>`;
+  else if (glasses === "square") glassesSVG = `<rect x="29" y="39" width="19" height="15" rx="3" fill="rgba(255,255,255,0.22)" stroke="#132c44" stroke-width="2.4"/><rect x="52" y="39" width="19" height="15" rx="3" fill="rgba(255,255,255,0.22)" stroke="#132c44" stroke-width="2.4"/><path d="M48 45 L52 45 M22 44 L29 44 M71 44 L78 44" stroke="#132c44" stroke-width="2.3"/>`;
+  else if (glasses === "sunglasses") glassesSVG = `<path d="M27 41 H48 V48 Q48 55 38 55 Q27 55 27 48 Z" fill="#132c44"/><path d="M52 41 H73 V48 Q73 55 62 55 Q52 55 52 48 Z" fill="#132c44"/><path d="M22 42 H78" stroke="#132c44" stroke-width="3"/><path d="M31 44 L36 44 L31 49 Z" fill="rgba(255,255,255,0.38)"/><path d="M56 44 L61 44 L56 49 Z" fill="rgba(255,255,255,0.38)"/>`;
+  else if (glasses === "visor") glassesSVG = `<rect x="26" y="40" width="48" height="13" rx="6" fill="rgba(59,154,232,0.78)" stroke="#132c44" stroke-width="2.2"/><path d="M32 44 L44 44" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.75"/>`;
+
+  let hatSVG = "";
+  if (hat === "cap") hatSVG = `<path d="M22 30 Q24 11 50 11 Q76 11 78 30 Z" fill="#257cd0"/><path d="M20 30 Q50 24 88 31 Q74 35 20 30 Z" fill="#132c44"/>`;
+  else if (hat === "beanie") hatSVG = `<path d="M22 31 Q22 10 50 10 Q78 10 78 31 Z" fill="#e86a6a"/><rect x="20" y="25" width="60" height="8" rx="4" fill="#c94b4b"/><circle cx="50" cy="8" r="5" fill="#fff"/>`;
+  else if (hat === "crown") hatSVG = `<path d="M28 22 L25 7 L38 15 L50 4 L62 15 L75 7 L72 22 Z" fill="#f7c948" stroke="#d49b1a" stroke-width="1.5"/><circle cx="50" cy="14" r="2.2" fill="#e85a5a"/><circle cx="36" cy="17" r="1.8" fill="#3b9ae8"/><circle cx="64" cy="17" r="1.8" fill="#16b978"/>`;
+  else if (hat === "catEars") hatSVG = `<path d="M25 26 L23 7 L40 19 Z" fill="#3b4d63"/><path d="M27 23 L26 12 L36 19 Z" fill="#ff9ec4"/><path d="M75 26 L77 7 L60 19 Z" fill="#3b4d63"/><path d="M73 23 L74 12 L64 19 Z" fill="#ff9ec4"/>`;
+  else if (hat === "headphones") hatSVG = `<path d="M20 46 Q20 12 50 12 Q80 12 80 46" fill="none" stroke="#2b3a52" stroke-width="4.5" stroke-linecap="round"/><rect x="14" y="38" width="9" height="18" rx="4.5" fill="#3b9ae8" stroke="#2b3a52" stroke-width="2"/><rect x="77" y="38" width="9" height="18" rx="4.5" fill="#3b9ae8" stroke="#2b3a52" stroke-width="2"/>`;
+  else if (hat === "halo") hatSVG = `<ellipse cx="50" cy="9" rx="18" ry="4.5" fill="none" stroke="#ffd95a" stroke-width="3.5"/>`;
+
   return `<svg class="avatar-svg" viewBox="0 0 100 100">
-    <path d="M28 96 Q28 74 50 74 Q72 74 72 96 Z" fill="${shirt}"/>
-    <rect x="44" y="64" width="12" height="14" rx="5" fill="${skin}"/>
-    <circle cx="50" cy="44" r="30" fill="${skin}"/>
-    ${hairSVG}${eyeSVG}${mouthSVG}
+    <rect x="0" y="0" width="100" height="100" fill="${bg}"/>
+    <circle cx="50" cy="52" r="42" fill="#ffffff" opacity="0.22"/>
+    ${backHair}
+    ${shirtSVG}
+    <rect x="44" y="66" width="12" height="14" rx="5" fill="${skin}"/>
+    <circle cx="50" cy="46" r="28" fill="${skin}"/>
+    ${cheekSVG}${eyeSVG}${browSVG}${mouthSVG}${frontHair}${glassesSVG}${hatSVG}
   </svg>`;
 }
 
-/* ============================ auth ============================ */
+/* ============================ auth UI helpers ============================ */
+function togglePw(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  const show = inp.type === "password";
+  inp.type = show ? "text" : "password";
+  btn.textContent = show ? "🙈" : "👁️";
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg || "";
+  el.classList.toggle("show", !!msg);
+}
+
 function showTab(t) {
-  document.getElementById("signupForm").style.display = t === "signup" ? "block" : "none";
   document.getElementById("loginForm").style.display = t === "login" ? "block" : "none";
+  document.getElementById("signupForm").style.display = t === "signup" ? "block" : "none";
+  document.getElementById("tabLoginBtn").classList.toggle("active", t === "login");
+  document.getElementById("tabSignupBtn").classList.toggle("active", t === "signup");
+  showError("liError", "");
+  showError("suError", "");
 }
-function cleanUsername(u) { return (u || "").trim().replace(/\s+/g, ""); }
-function signUp() {
-  const username = cleanUsername(document.getElementById("suUsername").value);
-  const password = document.getElementById("suPassword").value;
-  const err = document.getElementById("suError");
-  err.textContent = "";
-  if (!username || username.length < 3) { err.textContent = "Username needs at least 3 characters (no spaces)."; return; }
-  if (password.length < 6) { err.textContent = "Password needs at least 6 characters."; return; }
-  const email = username.toLowerCase() + AUTH_DOMAIN_SUFFIX;
-  // Transaction guarantees NO TWO PEOPLE can ever claim the same username,
-  // even if they press "sign up" at the exact same moment.
-  const unameRef = db.collection("usernames").doc(username.toLowerCase());
-  db.runTransaction(async tx => {
-    const doc = await tx.get(unameRef);
-    if (doc.exists) throw new Error("That username is taken — try another!");
-    const cred = await auth.createUserWithEmailAndPassword(email, password);
-    const avatar = { skin: SKINS[0], hairColor: HAIRC[3], hair: "short", eyes: "happy", mouth: "smile", shirt: SHIRTS[0], saved: false };
-    try {
-      tx.set(unameRef, { uid: cred.user.uid });
-      await db.collection("users").doc(cred.user.uid).set({
-        username: username,
-        usernameLower: username.toLowerCase(),
-        avatar: avatar,
-        friends: [],
-        blocked: [],
-        banned: false,
-        admin: username.toLowerCase() === ADMIN_USERNAME,
-        online: true,
-        lastActive: firebase.firestore.FieldValue.serverTimestamp()
-      });
-    } catch (e) {
-      // Firestore refused the writes (rules not published / locked mode).
-      // Delete the half-created auth account so the user can retry cleanly.
-      await cred.user.delete().catch(() => {});
-      throw e;
-    }
-    rememberAccount(username);
-  }).catch(e => { console.error("Sign-up error:", e); err.textContent = e.message && !e.code ? e.message : friendlyError(e); });
+
+function rememberedAccounts() {
+  try { return JSON.parse(storageGet(REMEMBER_KEY)) || []; } catch (e) { return []; }
 }
-function logIn() {
-  const username = cleanUsername(document.getElementById("liUsername").value);
-  const password = document.getElementById("liPassword").value;
-  const err = document.getElementById("liError");
-  err.textContent = "";
-  if (!username || !password) { err.textContent = "Enter your username and password."; return; }
-  const email = username.toLowerCase() + AUTH_DOMAIN_SUFFIX;
-  auth.signInWithEmailAndPassword(email, password)
-    .then(() => rememberAccount(username))
-    .catch(e => { err.textContent = friendlyError(e); });
-}
-function logOut() {
-  if (myUid) db.collection("users").doc(myUid).update({ online: false }).finally(() => {
-    auth.signOut().then(() => location.reload());
-  });
-}
-/* Keep the session remembered but jump to the login screen —
-   saved accounts show up as one-tap chips for fast switching. */
-function switchAccount() {
-  if (myUid) db.collection("users").doc(myUid).update({ online: false }).finally(() => {
-    auth.signOut().then(() => location.reload());
-  });
+function rememberAccount(username) {
+  const list = rememberedAccounts().filter(u => u.toLowerCase() !== username.toLowerCase());
+  list.unshift(username);
+  storageSet(REMEMBER_KEY, JSON.stringify(list.slice(0, 5)));
+  showRemembered();
 }
 function showRemembered() {
   const list = rememberedAccounts();
@@ -396,8 +961,9 @@ function showRemembered() {
   wrap.innerHTML = "";
   list.forEach(u => {
     const b = document.createElement("button");
-    b.className = "choice";
-    b.textContent = u;
+    b.type = "button";
+    b.className = "saved-chip";
+    b.innerHTML = `<span class="chip-dot">${escapeHTML(u.charAt(0).toUpperCase())}</span><span>${escapeHTML(u)}</span>`;
     b.onclick = () => {
       showTab("login");
       document.getElementById("liUsername").value = u;
@@ -407,74 +973,217 @@ function showRemembered() {
   });
 }
 function forgetAccounts() {
-  localStorage.removeItem(REMEMBER_KEY);
+  storageRemove(REMEMBER_KEY);
   showRemembered();
 }
 showRemembered();
+
+function cleanUsername(u) { return (u || "").trim().replace(/\s+/g, ""); }
+
+function setAuthBusy(busy, mode) {
+  const suBtn = document.getElementById("suBtn");
+  const liBtn = document.getElementById("liBtn");
+  suBtn.disabled = busy;
+  liBtn.disabled = busy;
+  suBtn.textContent = (busy && mode === "signup") ? "Creating account..." : "Create account & build 2D avatar";
+  liBtn.textContent = (busy && mode === "login") ? "Signing in..." : "Log in";
+}
+
+function showAuthScreen() {
+  document.getElementById("app").style.display = "none";
+  document.getElementById("authScreen").style.display = "flex";
+  setAuthBusy(false);
+}
+
+/* ============================ sign up & log in ============================ */
+async function signUp() {
+  const username = cleanUsername(document.getElementById("suUsername").value);
+  const password = document.getElementById("suPassword").value;
+  showError("suError", "");
+
+  if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(username)) {
+    showError("suError", "Username needs 3–20 characters (letters, numbers, _ . -).");
+    return;
+  }
+  if (password.length < 6) {
+    showError("suError", "Password needs at least 6 characters.");
+    return;
+  }
+
+  authFlowInProgress = true;
+  setAuthBusy(true, "signup");
+
+  try {
+    const email = username.toLowerCase() + AUTH_DOMAIN_SUFFIX;
+    const cred = await auth.createUserWithEmailAndPassword(email, password);
+
+    const profile = {
+      username: username,
+      usernameLower: username.toLowerCase(),
+      avatar: defaultAvatar(false),
+      friends: [],
+      blocked: [],
+      banned: false,
+      admin: username.toLowerCase() === ADMIN_USERNAME,
+      online: true,
+      lastActive: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    const unameRef = db.collection("usernames").doc(username.toLowerCase());
+    const userRef = db.collection("users").doc(cred.user.uid);
+
+    try {
+      const batch = db.batch();
+      batch.set(unameRef, { uid: cred.user.uid });
+      batch.set(userRef, profile);
+      await batch.commit();
+    } catch (batchErr) {
+      // Fallback: if usernames doc conflicted from an older deleted user, still write users/{uid}
+      try {
+        await userRef.set(profile);
+      } catch (userErr) {
+        await cred.user.delete().catch(() => {});
+        throw userErr;
+      }
+    }
+
+    rememberAccount(username);
+    enterApp(cred.user, profile);
+  } catch (e) {
+    console.error("Sign-up error:", e);
+    showError("suError", friendlyError(e));
+  } finally {
+    authFlowInProgress = false;
+    setAuthBusy(false);
+  }
+}
+
+async function logIn() {
+  const username = cleanUsername(document.getElementById("liUsername").value);
+  const password = document.getElementById("liPassword").value;
+  showError("liError", "");
+
+  if (!username || !password) {
+    showError("liError", "Enter your username and password.");
+    return;
+  }
+
+  authFlowInProgress = true;
+  setAuthBusy(true, "login");
+
+  try {
+    const email = username.toLowerCase() + AUTH_DOMAIN_SUFFIX;
+    const cred = await auth.signInWithEmailAndPassword(email, password);
+    rememberAccount(username);
+    await handleSignedInUser(cred.user);
+  } catch (e) {
+    console.error("Login error:", e);
+    showError("liError", friendlyError(e));
+  } finally {
+    authFlowInProgress = false;
+    setAuthBusy(false);
+  }
+}
+
+function cleanupAppState() {
+  if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+  if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
+  if (unsubRequests) { unsubRequests(); unsubRequests = null; }
+  if (unsubSent) { unsubSent(); unsubSent = null; }
+  if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+  me = null;
+  myUid = null;
+  allUsers = {};
+  activeChatUid = null;
+  firstTimeAvatar = false;
+  document.getElementById("adminBtn").style.display = "none";
+  document.getElementById("avatarModal").classList.remove("open");
+  document.getElementById("adminModal").classList.remove("open");
+  document.getElementById("peekModal").classList.remove("open");
+  document.getElementById("emojiPicker").classList.remove("open");
+  document.getElementById("messages").innerHTML = "";
+  document.getElementById("chatView").style.display = "none";
+  document.getElementById("chatEmpty").style.display = "flex";
+}
+
+async function signOutFast() {
+  const uid = myUid;
+  cleanupAppState();
+  showAuthScreen();
+  showTab("login");
+  if (uid) {
+    await Promise.race([
+      db.collection("users").doc(uid).update({ online: false }).catch(() => {}),
+      new Promise(r => setTimeout(r, 400))
+    ]);
+  }
+  await auth.signOut().catch(() => {});
+}
+function logOut() { signOutFast(); }
+function switchAccount() { signOutFast(); }
+
 function friendlyError(e) {
   const c = (e && e.code) || "";
   if (c.includes("email-already-in-use")) return "That username is taken — try another!";
   if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) return "Wrong username or password.";
+  if (c.includes("invalid-email")) return "Invalid username format. Use letters, numbers, _ . - only.";
   if (c.includes("too-many-requests")) return "Too many tries — wait a minute and try again.";
   if (c.includes("weak-password")) return "Password needs at least 6 characters.";
-  if (c.includes("api-key") || c.includes("invalid-api-key") || c.includes("operation-not-allowed")) return "Firebase is not set up yet — paste your config into index.html and enable Email/Password sign-in (see README.md).";
-  if (c.includes("permission-denied")) return "Firestore blocked this action (" + c + "). Check: 1) You published the rules in Firestore Database → Rules (NOT Storage rules), in the SAME project as the config in index.html. 2) The whole rules block from README.md step 6 is there. 3) Try the temporary open-rules test in README Troubleshooting. If it still fails, note the projectId in your firebaseConfig and compare it with the project shown in the Firebase console header.";
+  if (c.includes("network-request-failed") || c.includes("unavailable")) return "Network error — check your internet connection and try again.";
+  if (c.includes("api-key") || c.includes("invalid-api-key") || c.includes("operation-not-allowed")) return "Firebase Email/Password sign-in is not enabled in your Firebase Console.";
+  if (c.includes("permission-denied")) return "Firestore permission denied. Check your Firestore Database → Rules in Firebase Console.";
   return (e && e.message ? e.message : "Something went wrong.") + (c ? " [" + c + "]" : "");
 }
 
-/* ============================ presence ============================ */
-function startPresence() {
-  db.collection("users").doc(myUid).update({ online: true, lastActive: firebase.firestore.FieldValue.serverTimestamp() });
-  setInterval(() => {
-    db.collection("users").doc(myUid).update({ lastActive: firebase.firestore.FieldValue.serverTimestamp() });
-  }, 25000);
-  window.addEventListener("beforeunload", () => {
-    db.collection("users").doc(myUid).update({ online: false });
-  });
-}
-
-/* ============================ main app ============================ */
+/* ============================ auth observer & entry ============================ */
 auth.onAuthStateChanged(user => {
-  if (!user) { myUid = null; return; }
-  myUid = user.uid;
-  db.collection("users").doc(myUid).get().then(doc => {
-    if (!doc.exists) { repairProfile(user); return; }
-    const data = doc.data();
-    if (data.banned) {
-      alert("Your account has been banned by an admin.");
-      auth.signOut();
-      return;
-    }
-    me = Object.assign({ uid: myUid }, data);
-    document.getElementById("authScreen").style.display = "none";
-    document.getElementById("app").style.display = "block";
-    document.getElementById("meName").textContent = me.username + (me.admin ? " 🛡️" : "");
-    if (me.admin) document.getElementById("adminBtn").style.display = "inline-block";
-    if (!me.avatar || !me.avatar.saved) { firstTimeAvatar = true; openAvatarBuilder(); } // first time: design avatar
-    startPresence();
-    listenUsers();
-    listenRequests();
+  if (authFlowInProgress) return;
+  if (!user) {
+    if (me) cleanupAppState();
+    showAuthScreen();
+    return;
+  }
+  if (myUid === user.uid && me) return;
+
+  handleSignedInUser(user).catch(e => {
+    console.error("Session restore error:", e);
+    showAuthScreen();
+    showTab("login");
+    showError("liError", friendlyError(e));
   });
 });
 
-/* Auto-repair: accounts created while the Firestore rules were broken exist in
-   Authentication but have no profile doc, which used to bounce the user back to
-   the login screen silently. Rebuild the profile here. The username is recovered
-   from the hidden internal email (username@chatpal.internal). */
-function repairProfile(user) {
-  const usernameLower = (user.email || "").split("@")[0];
-  if (!usernameLower) {
-    alert("This account is missing its profile and cannot be repaired automatically. Please sign up again with a new username.");
-    auth.signOut();
+async function handleSignedInUser(user) {
+  const doc = await db.collection("users").doc(user.uid).get();
+  if (!doc.exists) {
+    await repairProfile(user);
     return;
   }
-  const username = usernameLower;
+  const data = doc.data();
+  if (data.banned) {
+    await auth.signOut().catch(() => {});
+    showAuthScreen();
+    showTab("login");
+    showError("liError", "This account has been banned by an admin.");
+    return;
+  }
+  enterApp(user, data);
+}
+
+async function repairProfile(user) {
+  const usernameLower = (user.email || "").split("@")[0];
+  if (!usernameLower) {
+    await auth.signOut().catch(() => {});
+    showAuthScreen();
+    showError("liError", "Account profile is missing. Please sign up with a new username.");
+    return;
+  }
   const unameRef = db.collection("usernames").doc(usernameLower);
-  const avatar = { skin: SKINS[0], hairColor: HAIRC[3], hair: "short", eyes: "happy", mouth: "smile", shirt: SHIRTS[0], saved: true };
+  const userRef = db.collection("users").doc(user.uid);
   const profile = {
-    username: username,
+    username: usernameLower,
     usernameLower: usernameLower,
-    avatar: avatar,
+    avatar: defaultAvatar(false),
     friends: [],
     blocked: [],
     banned: false,
@@ -482,23 +1191,75 @@ function repairProfile(user) {
     online: true,
     lastActive: firebase.firestore.FieldValue.serverTimestamp()
   };
-  db.runTransaction(async tx => {
-    const d = await tx.get(unameRef);
-    if (d.exists && d.data().uid !== user.uid) {
-      // the username now belongs to someone else — repair without claiming it
-      tx.set(db.collection("users").doc(user.uid), Object.assign({}, profile, { username: username + "-1", usernameLower: usernameLower + "-1", admin: false }));
+
+  try {
+    const existing = await unameRef.get().catch(() => null);
+    if (existing && existing.exists && existing.data().uid !== user.uid) {
+      const alt = usernameLower + "-" + user.uid.slice(0, 4);
+      await userRef.set(Object.assign({}, profile, { username: alt, usernameLower: alt, admin: false }));
+      profile.username = alt;
+      profile.usernameLower = alt;
+      profile.admin = false;
     } else {
-      tx.set(unameRef, { uid: user.uid });
-      tx.set(db.collection("users").doc(user.uid), profile);
+      const batch = db.batch();
+      batch.set(unameRef, { uid: user.uid });
+      batch.set(userRef, profile);
+      await batch.commit().catch(async () => { await userRef.set(profile); });
     }
-  }).then(() => location.reload())
-    .catch(e => {
-      console.error("Profile repair failed:", e);
-      alert("Your account exists but its profile could not be rebuilt (" + (e.code || e.message) + "). Check the Firestore rules, then reload the page.");
-      auth.signOut();
-    });
+    enterApp(user, profile);
+  } catch (e) {
+    console.error("Profile repair failed:", e);
+    await auth.signOut().catch(() => {});
+    showAuthScreen();
+    showTab("login");
+    showError("liError", friendlyError(e));
+  }
 }
 
+function enterApp(user, data) {
+  myUid = user.uid;
+  me = Object.assign({ uid: myUid }, data);
+
+  document.getElementById("authScreen").style.display = "none";
+  document.getElementById("app").style.display = "flex";
+
+  renderMyTopbarAndWelcome();
+  document.getElementById("adminBtn").style.display = me.admin ? "inline-flex" : "none";
+
+  startPresence();
+  listenUsers();
+  listenRequests();
+
+  if (!me.avatar || !me.avatar.saved) {
+    firstTimeAvatar = true;
+    openAvatarBuilder();
+  }
+}
+
+function renderMyTopbarAndWelcome() {
+  if (!me) return;
+  const mood = (me.avatar && me.avatar.mood) || "💬 Ready to chat";
+  document.getElementById("meName").textContent = me.username + (me.admin ? " 🛡️" : "");
+  document.getElementById("meMoodBadge").textContent = mood;
+  document.getElementById("meMiniAvatar").innerHTML = avatarSVG(me.avatar);
+  document.getElementById("welcomeAvatar").innerHTML = avatarSVG(me.avatar);
+  document.getElementById("welcomeName").textContent = "Hey, " + me.username + "!";
+  document.getElementById("welcomeMood").textContent = mood;
+}
+
+/* ============================ presence ============================ */
+function startPresence() {
+  if (presenceTimer) clearInterval(presenceTimer);
+  db.collection("users").doc(myUid).update({ online: true, lastActive: firebase.firestore.FieldValue.serverTimestamp() }).catch(() => {});
+  presenceTimer = setInterval(() => {
+    if (myUid) db.collection("users").doc(myUid).update({ lastActive: firebase.firestore.FieldValue.serverTimestamp() }).catch(() => {});
+  }, 25000);
+}
+window.addEventListener("beforeunload", () => {
+  if (myUid) db.collection("users").doc(myUid).update({ online: false }).catch(() => {});
+});
+
+/* ============================ live users & requests ============================ */
 function listenUsers() {
   if (unsubUsers) unsubUsers();
   unsubUsers = db.collection("users").onSnapshot(snap => {
@@ -510,14 +1271,17 @@ function listenUsers() {
     });
     document.getElementById("statUsers").textContent = snap.size;
     document.getElementById("statOnline").textContent = online;
-    if (me) {
+    if (me && allUsers[myUid]) {
       const fresh = allUsers[myUid];
-      if (fresh) { me.friends = fresh.friends || []; me.blocked = fresh.blocked || []; }
+      me.friends = fresh.friends || [];
+      me.blocked = fresh.blocked || [];
+      if (fresh.avatar) me.avatar = fresh.avatar;
+      renderMyTopbarAndWelcome();
     }
     renderFriends();
     renderSearch();
     renderChatHeader();
-  });
+  }, err => console.error("Users listener error:", err));
 }
 
 function listenRequests() {
@@ -525,43 +1289,49 @@ function listenRequests() {
   if (unsubSent) unsubSent();
   unsubRequests = db.collection("requests").where("toUid", "==", myUid).onSnapshot(snap => {
     const box = document.getElementById("requestsList");
-    if (snap.empty) { box.innerHTML = '<div class="empty-note">No requests right now.</div>'; return; }
-    box.innerHTML = "";
+    const badge = document.getElementById("reqCount");
+    const validDocs = [];
     snap.forEach(d => {
       const r = d.data();
-      if ((me.blocked || []).includes(r.from)) { d.ref.delete(); return; }
+      if ((me && me.blocked || []).includes(r.from)) { d.ref.delete().catch(() => {}); return; }
+      validDocs.push(d);
+    });
+    badge.style.display = validDocs.length ? "inline-block" : "none";
+    badge.textContent = validDocs.length;
+    if (!validDocs.length) {
+      box.innerHTML = '<div class="empty-note">No requests right now.</div>';
+      return;
+    }
+    box.innerHTML = "";
+    validDocs.forEach(d => {
+      const r = d.data();
       const row = document.createElement("div");
-      row.className = "person";
-      row.innerHTML = `<div style="flex:1"><div class="name">${escapeHTML(r.fromName)}</div><div class="status-label">wants to be your friend</div></div>`;
+      row.className = "req-card";
+      row.innerHTML = `<div style="flex:1; min-width:0"><div class="name" style="font-weight:700; font-size:14px">${escapeHTML(r.fromName)}</div><div class="status-label">wants to be friends</div></div>`;
       const btns = document.createElement("div"); btns.className = "req-btns";
       const yes = document.createElement("button"); yes.className = "btn-accept"; yes.textContent = "Accept";
       const no = document.createElement("button"); no.className = "btn-decline"; no.textContent = "Decline";
-      yes.onclick = () => acceptRequest(d.id, r);
-      no.onclick = () => d.ref.delete();
+      yes.onclick = () => { yes.disabled = true; no.disabled = true; acceptRequest(d.id, r); };
+      no.onclick = () => d.ref.delete().catch(() => {});
       btns.appendChild(yes); btns.appendChild(no); row.appendChild(btns);
       box.appendChild(row);
     });
-  });
-  // Watch my OUTGOING requests: when the other person accepts, the request doc
-  // gets accepted:true. I then add them to MY friend list and remove the request.
-  // This way every user only ever writes to their own document — the Firestore
-  // rules allow that, and accepting a request no longer hits "permission denied".
+  }, err => console.error("Requests listener error:", err));
+
   unsubSent = db.collection("requests").where("from", "==", myUid).onSnapshot(snap => {
     snap.forEach(d => {
       const r = d.data();
       if (r.accepted && !(me.friends || []).includes(r.toUid)) {
         db.collection("users").doc(myUid)
           .update({ friends: firebase.firestore.FieldValue.arrayUnion(r.toUid) })
-          .then(() => d.ref.delete())
+          .then(() => d.ref.delete().catch(() => {}))
           .catch(console.error);
       }
     });
-  });
+  }, err => console.error("Sent listener error:", err));
 }
 
 function acceptRequest(reqId, r) {
-  // Only touch MY OWN doc and the request doc. The sender's client does the rest
-  // (see the outgoing-requests listener in listenRequests).
   db.collection("users").doc(myUid)
     .update({ friends: firebase.firestore.FieldValue.arrayUnion(r.from) })
     .then(() => db.collection("requests").doc(reqId).update({ accepted: true }))
@@ -576,28 +1346,35 @@ function addFriend(uid) {
     toUid: uid, toName: u.username,
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
   });
-  alert("Friend request sent to " + u.username + "! They will see it next time they log in.");
 }
 
-function isFriend(uid) { return (me.friends || []).includes(uid); }
-function isBlocked(uid) { return (me.blocked || []).includes(uid); }
+function isFriend(uid) { return !!me && (me.friends || []).includes(uid); }
+function isBlocked(uid) { return !!me && (me.blocked || []).includes(uid); }
 
 function renderSearch() {
+  if (!me) return;
+  const input = document.getElementById("searchBox");
+  const q = input.value.trim().toLowerCase();
+  const section = document.getElementById("searchSection");
   const box = document.getElementById("searchResults");
-  const q = document.getElementById("searchBox").value.trim().toLowerCase();
-  if (!q) { box.innerHTML = '<div class="empty-note">Type a username above to find friends.</div>'; return; }
+  document.getElementById("searchClear").style.display = q ? "block" : "none";
+
+  if (!q) { section.style.display = "none"; box.innerHTML = ""; return; }
+  section.style.display = "block";
   box.innerHTML = "";
+
   Object.values(allUsers)
     .filter(u => u.uid !== myUid && (u.usernameLower || "").includes(q))
     .sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0))
     .slice(0, 8).forEach(u => {
       const row = document.createElement("div");
       row.className = "person";
-      row.innerHTML = avatarSVG(u.avatar) + `<div style="flex:1"><div class="name">${escapeHTML(u.username)}</div><div class="status-label">${u.online ? "🟢 Online" : "⚫ Offline"}</div></div>`;
+      row.innerHTML = `<div class="av-wrap">${avatarSVG(u.avatar)}<span class="av-dot ${u.online ? "on" : "off"}"></span></div>
+        <div style="flex:1; min-width:0"><div class="name">${escapeHTML(u.username)}</div><div class="status-label">${u.online ? "Online" : "Offline"}</div></div>`;
       const btn = document.createElement("button");
       if (isBlocked(u.uid)) { btn.className = "mini-btn"; btn.textContent = "Blocked"; btn.disabled = true; }
       else if (isFriend(u.uid)) { btn.className = "mini-btn"; btn.textContent = "Friends ✓"; btn.disabled = true; }
-      else { btn.className = "mini-btn"; btn.textContent = "+ Add"; btn.onclick = () => addFriend(u.uid); }
+      else { btn.className = "mini-btn"; btn.textContent = "+ Add"; btn.onclick = () => { btn.disabled = true; btn.textContent = "Sent ✓"; addFriend(u.uid); }; }
       row.appendChild(btn);
       box.appendChild(row);
     });
@@ -605,20 +1382,35 @@ function renderSearch() {
 }
 
 function renderFriends() {
+  if (!me) return;
   const box = document.getElementById("friendsList");
-  box.innerHTML = "";
+  const quickBox = document.getElementById("welcomeQuickFriends");
   const friends = (me.friends || []).map(uid => allUsers[uid]).filter(Boolean);
-  if (!friends.length) { box.innerHTML = '<div class="empty-note">You have no friends yet — search for someone above!</div>'; return; }
+  document.getElementById("friendCount").textContent = friends.length;
+
+  box.innerHTML = "";
+  quickBox.innerHTML = "";
+  if (!friends.length) {
+    box.innerHTML = '<div class="empty-note">You have no friends yet — search above to add someone!</div>';
+    quickBox.innerHTML = '<div class="empty-note">Search for a username on the left to add friends!</div>';
+    return;
+  }
   friends.sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0));
   friends.forEach(u => {
+    const mood = (u.avatar && u.avatar.mood) ? u.avatar.mood : (u.online ? "Online" : "Offline");
     const row = document.createElement("div");
-    row.className = "person";
+    row.className = "person" + (activeChatUid === u.uid ? " active" : "");
     row.onclick = () => openChat(u.uid);
-    row.innerHTML = avatarSVG(u.avatar) +
-      `<div style="flex:1"><div class="name">${escapeHTML(u.username)}</div>
-       <div class="status-label">${u.online ? "🟢 Online" : "⚫ Offline"}</div></div>
-       <div class="dot ${u.online ? "on" : "off"}"></div>`;
+    row.innerHTML = `<div class="av-wrap">${avatarSVG(u.avatar)}<span class="av-dot ${u.online ? "on" : "off"}"></span></div>
+      <div style="flex:1; min-width:0"><div class="name">${escapeHTML(u.username)}</div>
+      <div class="status-label">${escapeHTML(mood)}</div></div>`;
     box.appendChild(row);
+
+    const chip = document.createElement("button");
+    chip.className = "saved-chip";
+    chip.innerHTML = `<span style="color:${u.online ? "var(--online)" : "var(--offline)"}">●</span><span>${escapeHTML(u.username)}</span>`;
+    chip.onclick = () => openChat(u.uid);
+    quickBox.appendChild(chip);
   });
 }
 
@@ -631,6 +1423,7 @@ function openChat(uid) {
   activeChatUid = uid;
   document.getElementById("chatEmpty").style.display = "none";
   document.getElementById("chatView").style.display = "flex";
+  renderFriends();
   renderChatHeader();
   if (unsubMsgs) unsubMsgs();
   unsubMsgs = db.collection("chats").doc(chatId(myUid, uid)).collection("messages")
@@ -638,9 +1431,17 @@ function openChat(uid) {
     .onSnapshot(snap => {
       const box = document.getElementById("messages");
       box.innerHTML = "";
+      if (snap.empty) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "margin:auto; text-align:center; color:var(--muted); background:#fff; padding:22px 26px; border-radius:18px; border:1.5px solid var(--border); box-shadow:var(--shadow-sm);";
+        empty.innerHTML = `<div style="font-size:15px; margin-bottom:12px">Say hi to <b>${escapeHTML(u.username)}</b>!</div>
+          <button class="btn-primary" onclick="sendQuickText('👋 Hey!')">👋 Send a wave</button>`;
+        box.appendChild(empty);
+        return;
+      }
       snap.forEach(d => {
         const m = d.data();
-        if ((me.blocked || []).includes(m.from)) return; // hide blocked people's messages
+        if ((me.blocked || []).includes(m.from)) return;
         const mine = m.from === myUid;
         const author = mine ? me : allUsers[m.from];
         const row = document.createElement("div");
@@ -650,14 +1451,19 @@ function openChat(uid) {
         const bub = document.createElement("div");
         bub.className = "bubble";
         const img = isImageURL(m.text);
+        let timeStr = "";
+        if (m.createdAt && typeof m.createdAt.toDate === "function") {
+          timeStr = m.createdAt.toDate().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        }
         bub.innerHTML = (mine ? "" : `<div class="sender">${escapeHTML(author ? author.username : "??")}</div>`) +
           (img ? "" : `<div>${escapeHTML(m.text)}</div>`) +
-          (img ? `<img src="${escapeHTML(m.text.trim())}" alt="shared image" loading="lazy" onerror="this.style.display='none'">` : "");
+          (img ? `<img src="${escapeHTML(m.text.trim())}" alt="shared image" loading="lazy" onerror="this.style.display='none'">` : "") +
+          (timeStr ? `<div class="time">${escapeHTML(timeStr)}</div>` : "");
         row.appendChild(av.firstChild); row.appendChild(bub);
         box.appendChild(row);
       });
       box.scrollTop = box.scrollHeight;
-    });
+    }, err => console.error("Messages listener error:", err));
 }
 
 function isImageURL(t) {
@@ -669,9 +1475,31 @@ function renderChatHeader() {
   const u = allUsers[activeChatUid];
   if (!u) return;
   document.getElementById("chatTitle").textContent = u.username;
-  document.getElementById("chatStatus").textContent = u.online ? "🟢 Online" : "⚫ Offline";
-  document.getElementById("chatAvatar").innerHTML = avatarSVG(u.avatar);
+  document.getElementById("chatStatus").textContent = u.online ? "● Online" : "● Offline";
+  document.getElementById("chatStatus").style.color = u.online ? "var(--online)" : "var(--muted)";
+  document.getElementById("chatMood").textContent = (u.avatar && u.avatar.mood) ? "· " + u.avatar.mood : "";
+  document.getElementById("chatAvatar").innerHTML = `${avatarSVG(u.avatar)}<span class="av-dot ${u.online ? "on" : "off"}"></span>`;
   document.getElementById("blockBtn").textContent = isBlocked(activeChatUid) ? "✅ Unblock" : "🚫 Block";
+}
+
+function openFriendPeek() {
+  if (!activeChatUid) return;
+  const u = allUsers[activeChatUid];
+  if (!u) return;
+  document.getElementById("peekAvatar").innerHTML = avatarSVG(u.avatar);
+  document.querySelector("#peekAvatar .avatar-svg").style.cssText = "width:110px;height:110px;border-radius:28px;";
+  document.getElementById("peekName").textContent = u.username;
+  document.getElementById("peekStatus").textContent = u.online ? "🟢 Online now" : "⚫ Offline";
+  document.getElementById("peekMood").textContent = (u.avatar && u.avatar.mood) || "💬 Ready to chat";
+  document.getElementById("peekBlockBtn").textContent = isBlocked(activeChatUid) ? "✅ Unblock" : "🚫 Block";
+  document.getElementById("peekModal").classList.add("open");
+}
+
+function sendQuickText(txt) {
+  if (!activeChatUid) return;
+  db.collection("chats").doc(chatId(myUid, activeChatUid)).collection("messages").add({
+    from: myUid, text: txt, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
 }
 
 function sendMessage() {
@@ -679,12 +1507,39 @@ function sendMessage() {
   const text = input.value.trim();
   if (!text || !activeChatUid) return;
   input.value = "";
+  document.getElementById("emojiPicker").classList.remove("open");
   db.collection("chats").doc(chatId(myUid, activeChatUid)).collection("messages").add({
     from: myUid,
     text: text.slice(0, 2000),
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
   });
 }
+
+/* emoji picker */
+(function buildEmojiPicker() {
+  const box = document.getElementById("emojiPicker");
+  QUICK_EMOJIS.forEach(em => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "emoji-btn";
+    b.textContent = em;
+    b.onclick = () => {
+      const inp = document.getElementById("msgInput");
+      inp.value += em;
+      inp.focus();
+    };
+    box.appendChild(b);
+  });
+})();
+function toggleEmojiPicker() {
+  document.getElementById("emojiPicker").classList.toggle("open");
+}
+document.addEventListener("click", e => {
+  const picker = document.getElementById("emojiPicker");
+  if (picker.classList.contains("open") && !e.target.closest(".composer-wrap")) {
+    picker.classList.remove("open");
+  }
+});
 
 function toggleBlock() {
   if (!activeChatUid) return;
@@ -703,26 +1558,47 @@ function toggleBlock() {
 }
 function closeChat() {
   activeChatUid = null;
-  if (unsubMsgs) unsubMsgs();
+  if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
   document.getElementById("chatView").style.display = "none";
   document.getElementById("chatEmpty").style.display = "flex";
+  renderFriends();
 }
 
-/* ============================ avatar builder ============================ */
+/* ============================ 2D avatar studio ============================ */
+function switchStudioTab(panelId, btn) {
+  document.querySelectorAll("#avatarTabs .studio-tab").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(panelId).classList.add("active");
+}
+
 function openAvatarBuilder() {
-  builderDraft = Object.assign({ saved: false }, (me && me.avatar) || {});
+  builderDraft = Object.assign(defaultAvatar(false), (me && me.avatar) || {});
+  document.getElementById("previewName").textContent = me ? me.username : "";
+  document.getElementById("moodTextInput").value = builderDraft.mood || "";
+  document.getElementById("cancelAvatarBtn").textContent = firstTimeAvatar ? "Use default" : "Cancel";
   renderBuilder();
   document.getElementById("avatarModal").classList.add("open");
 }
+
 function renderBuilder() {
   buildSwatches("skinSwatches", SKINS, "skin");
   buildSwatches("hairSwatches", HAIRC, "hairColor");
   buildSwatches("shirtSwatches", SHIRTS, "shirt");
-  buildChoices("hairChoices", HAIRS, "hair");
+  buildSwatches("bgSwatches", BGS, "bg");
   buildChoices("eyeChoices", EYES, "eyes");
+  buildChoices("browChoices", BROWS, "brows");
   buildChoices("mouthChoices", MOUTHS, "mouth");
+  buildChoices("cheekChoices", CHEEKS, "cheek");
+  buildChoices("hairChoices", HAIRS, "hair");
+  buildChoices("hatChoices", HATS, "hat");
+  buildChoices("glassesChoices", GLASSES, "glasses");
+  buildChoices("shirtStyleChoices", SHIRT_STYLES, "shirtStyle");
+  buildMoodPresets();
   document.getElementById("builderPreview").innerHTML = avatarSVG(builderDraft);
+  document.getElementById("previewMood").textContent = builderDraft.mood || "💬 Ready to chat";
 }
+
 function buildSwatches(id, colors, key) {
   const box = document.getElementById(id);
   box.innerHTML = "";
@@ -734,35 +1610,90 @@ function buildSwatches(id, colors, key) {
     box.appendChild(s);
   });
 }
+
 function buildChoices(id, opts, key) {
   const box = document.getElementById(id);
   box.innerHTML = "";
   opts.forEach(o => {
     const b = document.createElement("button");
+    b.type = "button";
     b.className = "choice" + (builderDraft[key] === o ? " sel" : "");
     b.textContent = o;
     b.onclick = () => { builderDraft[key] = o; renderBuilder(); };
     box.appendChild(b);
   });
 }
+
+function buildMoodPresets() {
+  const box = document.getElementById("moodPresets");
+  box.innerHTML = "";
+  MOOD_PRESETS.forEach(m => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice" + (builderDraft.mood === m ? " sel" : "");
+    b.textContent = m;
+    b.onclick = () => {
+      builderDraft.mood = m;
+      document.getElementById("moodTextInput").value = m;
+      renderBuilder();
+    };
+    box.appendChild(b);
+  });
+}
+
+function updateMoodDraft(val) {
+  builderDraft.mood = val.slice(0, 40);
+  document.getElementById("previewMood").textContent = builderDraft.mood || "💬 Ready to chat";
+}
+
+function pickRand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function randomizeAvatar() {
+  builderDraft.skin = pickRand(SKINS);
+  builderDraft.hairColor = pickRand(HAIRC);
+  builderDraft.hair = pickRand(HAIRS);
+  builderDraft.eyes = pickRand(EYES);
+  builderDraft.brows = pickRand(BROWS);
+  builderDraft.mouth = pickRand(MOUTHS);
+  builderDraft.cheek = pickRand(CHEEKS);
+  builderDraft.hat = pickRand(HATS);
+  builderDraft.glasses = pickRand(GLASSES);
+  builderDraft.shirt = pickRand(SHIRTS);
+  builderDraft.shirtStyle = pickRand(SHIRT_STYLES);
+  builderDraft.bg = pickRand(BGS);
+  renderBuilder();
+}
+
 function cancelAvatar() {
   document.getElementById("avatarModal").classList.remove("open");
   if (firstTimeAvatar) {
-    // first-time users get a default avatar so they can use the app
-    builderDraft = { skin: SKINS[0], hairColor: HAIRC[3], hair: "short", eyes: "happy", mouth: "smile", shirt: SHIRTS[0], saved: true };
+    builderDraft = defaultAvatar(true);
     saveAvatarNow();
   }
 }
+
 function saveAvatar() {
   builderDraft.saved = true;
+  if (!builderDraft.mood || !builderDraft.mood.trim()) builderDraft.mood = "💬 Ready to chat";
   saveAvatarNow();
 }
+
 function saveAvatarNow() {
+  const btn = document.getElementById("saveAvatarBtn");
+  btn.disabled = true;
+  btn.textContent = "Saving...";
   db.collection("users").doc(myUid).update({ avatar: builderDraft }).then(() => {
     me.avatar = builderDraft;
     firstTimeAvatar = false;
     document.getElementById("avatarModal").classList.remove("open");
-    renderFriends(); renderSearch(); renderChatHeader();
+    renderMyTopbarAndWelcome();
+    renderFriends();
+    renderSearch();
+    renderChatHeader();
+  }).catch(e => {
+    alert("Could not save avatar: " + friendlyError(e));
+  }).finally(() => {
+    btn.disabled = false;
+    btn.textContent = "💾 Save Avatar";
   });
 }
 
@@ -775,11 +1706,11 @@ function openAdmin() {
 function renderAdmin() {
   const box = document.getElementById("adminList");
   box.innerHTML = "";
-  Object.values(allUsers).sort((a, b) => a.usernameLower.localeCompare(b.usernameLower)).forEach(u => {
+  Object.values(allUsers).sort((a, b) => (a.usernameLower || "").localeCompare(b.usernameLower || "")).forEach(u => {
     const row = document.createElement("div");
     row.className = "person";
     row.innerHTML = avatarSVG(u.avatar) +
-      `<div style="flex:1"><div class="name">${escapeHTML(u.username)} ${u.admin ? "🛡️" : ""} ${u.uid === myUid ? "(you)" : ""}</div>
+      `<div style="flex:1; min-width:0"><div class="name">${escapeHTML(u.username)} ${u.admin ? "🛡️" : ""} ${u.uid === myUid ? "(you)" : ""}</div>
        <div class="status-label">${u.banned ? "⛔ Banned" : (u.online ? "🟢 Online" : "⚫ Offline")}</div></div>`;
     if (u.uid !== myUid) {
       const banBtn = document.createElement("button");
@@ -793,6 +1724,7 @@ function renderAdmin() {
       delBtn.textContent = "Delete";
       delBtn.onclick = () => {
         if (!confirm("Delete account " + u.username + " for everyone? This cannot be undone.")) return;
+        db.collection("usernames").doc(u.usernameLower || "").delete().catch(() => {});
         db.collection("users").doc(u.uid).delete().then(renderAdmin);
       };
       row.appendChild(banBtn); row.appendChild(delBtn);
